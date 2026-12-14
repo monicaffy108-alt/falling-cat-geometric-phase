@@ -193,6 +193,9 @@ We first verify geometric phase theory in the 2D planar model using elliptical l
 
 **Trajectory Optimization (2D).** Using 3rd-order Fourier parameterization with SLSQP optimization, we found no significant improvement over the elliptical baseline. This is consistent with the interpretation that the ellipse is already near-optimal for this model, as it maximizes the enclosed area for given amplitude constraints in a relatively uniform curvature field.
 
+![2D Geometric Phase Analysis](sim/results/06b_phase_analysis.png)
+*Figure 1: 2D geometric phase analysis. (a) Shape comparison showing ellipse near-optimality. (b) Curvature field visualization. (c) Trajectory optimization results showing ellipse baseline vs. optimized. The area-scaling relationship with R² = 0.92 confirms the Square Cat prediction.*
+
 ### 4.2 3D Quadruped: Paddle Mode Discovery
 
 We extended our analysis to 3D and tested several gait patterns for generating body rotation.
@@ -206,6 +209,9 @@ We extended our analysis to 3D and tested several gait patterns for generating b
 
 **Amplitude Scaling.** Rotation per cycle increased with amplitude but showed sub-linear growth and saturation at large amplitudes, likely due to joint limits and the decreasing marginal benefit of larger motions when the legs already sweep through most of their range.
 
+![3D Paddle Mode Analysis](sim/results/07b_3d_paddle_analysis.png)
+*Figure 2: 3D paddle mode geometric phase analysis. (a) Body orientation showing linear roll accumulation. (b) Angular momentum conservation (near-zero throughout). (c) Frequency-independence verification. (d) Per-cycle rotation consistency. The ~2°/cycle roll rotation confirms geometric phase in 3D.*
+
 ### 4.3 Spine-Augmented Model: The Kane & Scher Effect
 
 To test the hypothesis that spinal flexibility is critical for righting — the core insight of Kane & Scher [1] — we compared the 3D model with and without a spine joint.
@@ -215,6 +221,9 @@ To test the hypothesis that spinal flexibility is critical for righting — the 
 **Roll Mode.** For roll rotation, adding the spine joint also improved performance, from ~5.5°/cycle to ~9.1°/cycle (65% improvement). Here, leg paddling already provides significant roll torque, but spinal lateral bending adds an additional shape variable that enlarges the effective loop in shape space.
 
 **Interpretation.** Real cats have highly flexible spines with dozens of vertebrae, enabling far greater body deformation than our single 2-DOF spine joint. The fact that adding just one spine joint produces an order-of-magnitude improvement in pitch righting suggests that spinal flexibility is the primary enabler of the 180° righting ability of real cats. Leg motion, while helpful, is secondary.
+
+![Spine-Augmented Model Analysis](sim/results/11_spine_analysis.png)
+*Figure 3: Spine-augmented model analysis. Top: pitch mode comparison showing 94× improvement with spine. Middle: roll mode comparison showing 65% improvement. Bottom: per-cycle rotation bar chart and summary. The dramatic improvement validates the Kane & Scher two-body paradigm.*
 
 ### 4.4 Mini Cheetah + Trajectory Optimization
 
@@ -227,6 +236,12 @@ We then asked: how much can trajectory optimization improve on simple periodic g
 **Comparison with Kurtz et al. [3].** The Mini Cheetah paper reports 90° of righting in 0.5s using DDP optimization. Our optimized result of 13.3°/cycle, at a typical frequency of 2–3 Hz, would give ~27–40°/s — lower than the 180°/s implied by [3]. The gap can be attributed to several factors: (1) DDP handles the full nonlinear dynamics more efficiently than our Fourier-basis direct method, (2) their hardware has different actuation properties, (3) they optimize the full trajectory including contact/landing, and (4) our model may have different inertial properties.
 
 **Gravity Fall Test.** From a 3m fall (~0.78s), the simple sinusoidal gait achieved only ~20° of rotation — insufficient to right from 90°. The optimized gait would perform better but would still likely fall short of full 90° righting from 3m, consistent with the fact that Kurtz et al. [3] required the full 10ft (~3m) fall distance using their DDP-optimized trajectories.
+
+![Trajectory Optimization Results](sim/results/12_trajopt_ilqr.png)
+*Figure 4: Trajectory optimization results. Top: accumulated rotation comparison (sinusoidal baseline vs. optimized). Middle left: per-cycle rotation bar chart showing 177% improvement. Middle right: shape-space trajectories. Bottom: individual joint trajectory comparisons. The optimized gait exploits non-sinusoidal motion to better utilize the curvature field.*
+
+![Gravity Fall Righting](sim/results/08_gravity_fall.png)
+*Figure 5: Gravity fall righting experiments. Left: height and roll angle during a 3m fall. Right: rotation vs. fall height and frequency analysis. Under gravity, simple gaits achieve only a few degrees of rotation before impact, highlighting the challenge of real-world righting.*
 
 ---
 
