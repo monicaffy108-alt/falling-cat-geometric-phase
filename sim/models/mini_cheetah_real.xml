@@ -1,0 +1,111 @@
+<?xml version="1.0"?>
+<mujoco model="mini_cheetah_real">
+
+  <compiler angle="radian" autolimits="true" balanceinertia="true" discardvisual="false"/>
+
+  <option gravity="0 0 -9.81" timestep="0.002">
+    <flag contact="enable"/>
+  </option>
+
+  <default>
+    <default class="leg">
+      <geom condim="3" solimp="0.9 0.95 0.01" solref="0.02 1" friction="0.8 0.1 0.1"/>
+      <joint damping="0.1" armature="0.001"/>
+    </default>
+  </default>
+
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" width="512" height="512"/>
+    <material name="grid" texture="grid" texuniform="true" texrepeat="20 20" reflectance="0.2"/>
+    <material name="body_mat" rgba="0.85 0.25 0.25 1" specular="0.5" shininess="0.05"/>
+    <material name="leg_mat" rgba="0.2 0.45 0.75 1" specular="0.5" shininess="0.05"/>
+    <material name="foot_mat" rgba="0.15 0.15 0.15 1" specular="0.3"/>
+  </asset>
+
+  <worldbody>
+    <light directional="true" pos="0 0 3" dir="0 0 -1" diffuse="0.8 0.8 0.8" specular="0.3 0.3 0.3"/>
+    <geom name="floor" type="plane" size="10 10 0.1" material="grid" pos="0 0 0"/>
+
+    <body name="body" pos="0 0 1.0">
+      <freejoint name="root"/>
+      <inertial pos="0.000000 0.000000 0.000000" mass="3.300000" fullinertia="0.01125300 0.03620300 0.04267300 0.00000000 0.00000000 0.00000000"/>
+      <geom name="body_geom" type="box" size="0.1900 0.0700 0.0450" material="body_mat"/>
+      <body name="abduct_fr" pos="0.190000 -0.049000 0.000000">
+        <joint name="torso_to_abduct_fr_j" type="hinge" axis="1.000 0.000 0.000" range="-0.600 0.600" damping="0.2" armature="0.002"/>
+        <inertial pos="0.000000 -0.036000 0.000000" mass="0.540000" fullinertia="0.00031200 0.00083200 0.00024900 0.00005800 -0.00000045 0.00000095"/>
+        <geom name="abduct_fr_geom" type="box" size="0.0300 0.0350 0.0500" material="leg_mat" class="leg"/>
+        <body name="thigh_fr" pos="0.000000 -0.062000 0.000000">
+          <joint name="abduct_fr_to_thigh_fr_j" type="hinge" axis="0.000 -1.000 0.000" range="-1.500 0.800" damping="0.2" armature="0.002"/>
+          <inertial pos="0.000000 -0.016000 -0.020000" mass="0.634000" fullinertia="0.00026400 0.00030600 0.00209300 0.00024500 -0.00001300 0.00020400"/>
+          <geom name="thigh_fr_geom" type="capsule" size="0.0200 0.1000" fromto="0 0 -0.1000 0 0 0.1000" material="leg_mat" class="leg"/>
+          <body name="shank_fr" pos="0.000000 0.000000 -0.209000">
+            <joint name="thigh_fr_to_knee_fr_j" type="hinge" axis="0.000 -1.000 0.000" range="-2.300 -0.100" damping="0.2" armature="0.002"/>
+            <inertial pos="0.000000 0.000000 -0.209000" mass="0.064000" fullinertia="0.00024500 0.00024800 0.00000600 0.00000000 0.00000000 0.00000000"/>
+            <geom name="shank_fr_geom" type="box" size="0.0300 0.0300 0.0300" material="leg_mat" class="leg"/>
+          </body>
+        </body>
+      </body>
+      <body name="abduct_fl" pos="0.190000 0.049000 0.000000">
+        <joint name="torso_to_abduct_fl_j" type="hinge" axis="1.000 0.000 0.000" range="-0.600 0.600" damping="0.2" armature="0.002"/>
+        <inertial pos="0.000000 0.036000 0.000000" mass="0.540000" fullinertia="0.00038100 0.00056000 0.00044400 0.00005800 0.00000045 0.00000095"/>
+        <geom name="abduct_fl_geom" type="box" size="0.0300 0.0350 0.0500" material="leg_mat" class="leg"/>
+        <body name="thigh_fl" pos="0.000000 0.062000 0.000000">
+          <joint name="abduct_fl_to_thigh_fl_j" type="hinge" axis="0.000 -1.000 0.000" range="-1.500 0.800" damping="0.2" armature="0.002"/>
+          <inertial pos="0.000000 0.016000 -0.020000" mass="0.634000" fullinertia="0.00198300 0.00210300 0.00040800 0.00024500 0.00001300 0.00000150"/>
+          <geom name="thigh_fl_geom" type="capsule" size="0.0200 0.1000" fromto="0 0 -0.1000 0 0 0.1000" material="leg_mat" class="leg"/>
+          <body name="shank_fl" pos="0.000000 0.000000 -0.209000">
+            <joint name="thigh_fl_to_knee_fl_j" type="hinge" axis="0.000 -1.000 0.000" range="-2.300 -0.100" damping="0.2" armature="0.002"/>
+            <inertial pos="0.000000 0.000000 -0.209000" mass="0.064000" fullinertia="0.00024500 0.00024800 0.00000600 0.00000000 0.00000000 0.00000000"/>
+            <geom name="shank_fl_geom" type="box" size="0.0300 0.0300 0.0300" material="leg_mat" class="leg"/>
+          </body>
+        </body>
+      </body>
+      <body name="abduct_hr" pos="-0.190000 -0.049000 0.000000">
+        <joint name="torso_to_abduct_hr_j" type="hinge" axis="1.000 0.000 0.000" range="-1.500 1.500" damping="0.2" armature="0.002"/>
+        <inertial pos="0.000000 -0.036000 0.000000" mass="0.540000" fullinertia="0.00031200 0.00083200 0.00024900 0.00005800 -0.00000045 0.00000095"/>
+        <geom name="abduct_hr_geom" type="box" size="0.0300 0.0350 0.0500" material="leg_mat" class="leg"/>
+        <body name="thigh_hr" pos="0.000000 -0.062000 0.000000">
+          <joint name="abduct_hr_to_thigh_hr_j" type="hinge" axis="0.000 -1.000 0.000" range="-1.500 1.500" damping="0.2" armature="0.002"/>
+          <inertial pos="0.000000 -0.016000 -0.020000" mass="0.634000" fullinertia="0.00026400 0.00030600 0.00209300 0.00024500 -0.00001300 0.00020400"/>
+          <geom name="thigh_hr_geom" type="capsule" size="0.0200 0.1000" fromto="0 0 -0.1000 0 0 0.1000" material="leg_mat" class="leg"/>
+          <body name="shank_hr" pos="0.000000 0.000000 -0.209000">
+            <joint name="thigh_hr_to_knee_hr_j" type="hinge" axis="0.000 -1.000 0.000" range="-1.500 1.500" damping="0.2" armature="0.002"/>
+            <inertial pos="0.000000 0.000000 -0.209000" mass="0.064000" fullinertia="0.00024500 0.00024800 0.00000600 0.00000000 0.00000000 0.00000000"/>
+            <geom name="shank_hr_geom" type="box" size="0.0300 0.0300 0.0300" material="leg_mat" class="leg"/>
+          </body>
+        </body>
+      </body>
+      <body name="abduct_hl" pos="-0.190000 0.049000 0.000000">
+        <joint name="torso_to_abduct_hl_j" type="hinge" axis="1.000 0.000 0.000" range="-1.500 1.500" damping="0.2" armature="0.002"/>
+        <inertial pos="0.000000 0.036000 0.000000" mass="0.540000" fullinertia="0.00038100 0.00056000 0.00044400 0.00005800 0.00000045 0.00000095"/>
+        <geom name="abduct_hl_geom" type="box" size="0.0300 0.0350 0.0500" material="leg_mat" class="leg"/>
+        <body name="thigh_hl" pos="0.000000 0.062000 0.000000">
+          <joint name="abduct_hl_to_thigh_hl_j" type="hinge" axis="0.000 -1.000 0.000" range="-1.500 1.500" damping="0.2" armature="0.002"/>
+          <inertial pos="0.000000 0.016000 -0.020000" mass="0.634000" fullinertia="0.00198300 0.00210300 0.00040800 0.00024500 0.00001300 0.00000150"/>
+          <geom name="thigh_hl_geom" type="capsule" size="0.0200 0.1000" fromto="0 0 -0.1000 0 0 0.1000" material="leg_mat" class="leg"/>
+          <body name="shank_hl" pos="0.000000 0.000000 -0.209000">
+            <joint name="thigh_hl_to_knee_hl_j" type="hinge" axis="0.000 -1.000 0.000" range="-1.500 1.500" damping="0.2" armature="0.002"/>
+            <inertial pos="0.000000 0.000000 -0.209000" mass="0.064000" fullinertia="0.00024500 0.00024800 0.00000600 0.00000000 0.00000000 0.00000000"/>
+            <geom name="shank_hl_geom" type="box" size="0.0300 0.0300 0.0300" material="leg_mat" class="leg"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor name="torso_to_abduct_fr_j_motor" joint="torso_to_abduct_fr_j" gear="5.0" ctrllimited="true" ctrlrange="-20 20"/>
+    <motor name="abduct_fr_to_thigh_fr_j_motor" joint="abduct_fr_to_thigh_fr_j" gear="5.0" ctrllimited="true" ctrlrange="-20 20"/>
+    <motor name="thigh_fr_to_knee_fr_j_motor" joint="thigh_fr_to_knee_fr_j" gear="10.0" ctrllimited="true" ctrlrange="-20 20"/>
+    <motor name="torso_to_abduct_fl_j_motor" joint="torso_to_abduct_fl_j" gear="5.0" ctrllimited="true" ctrlrange="-20 20"/>
+    <motor name="abduct_fl_to_thigh_fl_j_motor" joint="abduct_fl_to_thigh_fl_j" gear="5.0" ctrllimited="true" ctrlrange="-20 20"/>
+    <motor name="thigh_fl_to_knee_fl_j_motor" joint="thigh_fl_to_knee_fl_j" gear="10.0" ctrllimited="true" ctrlrange="-20 20"/>
+    <motor name="torso_to_abduct_hr_j_motor" joint="torso_to_abduct_hr_j" gear="5.0" ctrllimited="true" ctrlrange="-20 20"/>
+    <motor name="abduct_hr_to_thigh_hr_j_motor" joint="abduct_hr_to_thigh_hr_j" gear="5.0" ctrllimited="true" ctrlrange="-20 20"/>
+    <motor name="thigh_hr_to_knee_hr_j_motor" joint="thigh_hr_to_knee_hr_j" gear="10.0" ctrllimited="true" ctrlrange="-20 20"/>
+    <motor name="torso_to_abduct_hl_j_motor" joint="torso_to_abduct_hl_j" gear="5.0" ctrllimited="true" ctrlrange="-20 20"/>
+    <motor name="abduct_hl_to_thigh_hl_j_motor" joint="abduct_hl_to_thigh_hl_j" gear="5.0" ctrllimited="true" ctrlrange="-20 20"/>
+    <motor name="thigh_hl_to_knee_hl_j_motor" joint="thigh_hl_to_knee_hl_j" gear="10.0" ctrllimited="true" ctrlrange="-20 20"/>
+  </actuator>
+
+</mujoco>

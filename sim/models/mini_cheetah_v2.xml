@@ -1,0 +1,344 @@
+<?xml version="1.0"?>
+<mujoco model="Mini Cheetah v2">
+  <compiler angle="radian" autolimits="true" meshdir=""/>
+
+  <option gravity="0 0 -9.81" timestep="0.002">
+    <flag warmstart="enable"/>
+  </option>
+
+  <default>
+    <joint damping="0.3" armature="0.002"/>
+    <geom rgba="0.8 0.3 0.3 1" solimp="0.95 0.99 0.01" solref="0.005 1"/>
+    <motor ctrlrange="-40 40"/>
+  </default>
+
+  <asset>
+    <!-- 材质定义 -->
+    <texture name="body_tex" type="2d" builtin="flat" rgb1="0.15 0.35 0.75" width="100" height="100"/>
+    <material name="body_blue" rgba="0.15 0.35 0.75 1" specular="0.3" shininess="0.5"/>
+    <material name="body_dark" rgba="0.15 0.18 0.25 1" specular="0.2" shininess="0.3"/>
+    <material name="motor_orange" rgba="0.9 0.55 0.15 1" specular="0.4" shininess="0.6"/>
+    <material name="link_green" rgba="0.25 0.75 0.3 1" specular="0.3" shininess="0.4"/>
+    <material name="foot_black" rgba="0.1 0.1 0.12 1" specular="0.1" shininess="0.2"/>
+    <material name="sensor_red" rgba="0.85 0.2 0.2 1" specular="0.5" shininess="0.7"/>
+  </asset>
+
+  <worldbody>
+    <geom name="floor" type="plane" size="10 10 0.1" rgba="0.9 0.9 0.9 1"/>
+
+    <!-- ============================================================ -->
+    <!-- 躯干 Trunk - 更真实的 Mini Cheetah 身体结构                   -->
+    <!-- 总长约 0.3m, 总质量约 2.2kg                                   -->
+    <!-- ============================================================ -->
+    <body name="trunk" pos="0 0 0.5" quat="1 0 0 0">
+      <freejoint name="root"/>
+
+      <!-- 主底盘 (main chassis) - 碳纤维质感 -->
+      <geom name="chassis_main" type="box" size="0.15 0.07 0.03"
+            pos="0 0 0" material="body_blue" mass="1.2"/>
+
+      <!-- 顶部电池/电子设备舱 -->
+      <geom name="battery_pack" type="box" size="0.10 0.055 0.035"
+            pos="0 0 0.045" material="body_dark" mass="0.5"/>
+
+      <!-- 前端传感器/摄像头模块 -->
+      <geom name="front_sensor" type="box" size="0.02 0.04 0.025"
+            pos="0.14 0 0.01" material="sensor_red" mass="0.05"/>
+
+      <!-- 前端护板 -->
+      <geom name="front_plate" type="box" size="0.015 0.075 0.035"
+            pos="0.155 0 0" material="body_dark" mass="0.03"/>
+
+      <!-- 后端盖板 -->
+      <geom name="rear_plate" type="box" size="0.015 0.075 0.035"
+            pos="-0.155 0 0" material="body_dark" mass="0.03"/>
+
+      <!-- 左侧纵梁 -->
+      <geom name="left_rail" type="box" size="0.14 0.01 0.025"
+            pos="0 0.065 0" material="body_dark" mass="0.06"/>
+
+      <!-- 右侧纵梁 -->
+      <geom name="right_rail" type="box" size="0.14 0.01 0.025"
+            pos="0 -0.065 0" material="body_dark" mass="0.06"/>
+
+      <!-- 顶部装饰条 -->
+      <geom name="top_stripe" type="box" size="0.12 0.005 0.005"
+            pos="0 0 0.078" material="motor_orange" mass="0.01"/>
+
+      <!-- 底部护板 -->
+      <geom name="belly_pan" type="box" size="0.13 0.06 0.008"
+            pos="0 0 -0.033" material="body_dark" mass="0.06"/>
+
+      <!-- 惯性属性微调（使转动惯量更真实） -->
+      <inertial pos="0 0 0" mass="2.2"
+                diaginertia="0.015 0.030 0.038"/>
+
+      <!-- ============================================================ -->
+      <!-- 前右腿 Front Right (FR)                                       -->
+      <!-- 髋外展 + 髋屈曲 + 膝关节                                      -->
+      <!-- 总腿长约 0.4m (大腿0.2m + 小腿0.2m)                           -->
+      <!-- ============================================================ -->
+      <body name="FR_hip_abd" pos="0.13 0.062 0.005">
+        <!-- 髋外展关节 (绕 x 轴) - 范围约 ±0.5 rad -->
+        <joint name="FR_hip_abd" type="hinge" axis="1 0 0" range="-0.6 0.6"/>
+
+        <!-- 髋外展电机外壳 (侧装电机) -->
+        <geom name="FR_abd_motor" type="cylinder" size="0.025 0.02"
+              fromto="0 0 0 0.035 0 0" material="motor_orange" mass="0.08"/>
+
+        <!-- 髋部支架 -->
+        <geom name="FR_hip_bracket" type="box" size="0.015 0.025 0.03"
+              pos="0.01 0 -0.01" material="body_dark" mass="0.02"/>
+
+        <body name="FR_hip_flex" pos="0 0 -0.03">
+          <!-- 髋屈曲关节 (绕 y 轴) - 范围约 ±1.2 rad -->
+          <joint name="FR_hip_flex" type="hinge" axis="0 1 0" range="-1.5 0.8"/>
+
+          <!-- 髋屈曲电机外壳 -->
+          <geom name="FR_flex_motor" type="cylinder" size="0.028 0.025"
+                fromto="0 -0.03 0 0 0.03 0" material="motor_orange" mass="0.10"/>
+
+          <!-- 大腿主体 (thigh) - 约 0.2m -->
+          <geom name="FR_thigh_main" type="capsule" fromto="0 0 0 0 0 -0.18"
+                size="0.016" material="motor_orange" mass="0.22"/>
+
+          <!-- 大腿加强筋 -->
+          <geom name="FR_thigh_rib1" type="box" size="0.008 0.02 0.05"
+                pos="0 0 -0.06" material="body_dark" mass="0.02"/>
+          <geom name="FR_thigh_rib2" type="box" size="0.008 0.02 0.05"
+                pos="0 0 -0.13" material="body_dark" mass="0.02"/>
+
+          <!-- 膝关节电机 -->
+          <geom name="FR_knee_motor" type="cylinder" size="0.022 0.02"
+                fromto="0 -0.025 -0.18 0 0.025 -0.18" material="body_dark" mass="0.04"/>
+
+          <body name="FR_knee_body" pos="0 0 -0.18">
+            <!-- 膝关节 (绕 y 轴) - 范围约 -2.0~0 rad -->
+            <joint name="FR_knee" type="hinge" axis="0 1 0" range="-2.3 -0.1"/>
+
+            <!-- 小腿主体 (shin) - 约 0.2m -->
+            <geom name="FR_shin_main" type="capsule" fromto="0 0 0 0 0 -0.18"
+                  size="0.012" material="link_green" mass="0.12"/>
+
+            <!-- 小腿结构件 -->
+            <geom name="FR_shin_strut" type="box" size="0.006 0.015 0.08"
+                  pos="0 0 -0.09" material="body_dark" mass="0.02"/>
+
+            <!-- 脚踝/脚 (foot) -->
+            <geom name="FR_foot" type="sphere" size="0.02" pos="0 0 -0.19"
+                  material="foot_black" mass="0.06"/>
+
+            <!-- 脚垫（增加接触面积） -->
+            <geom name="FR_foot_pad" type="cylinder" size="0.018 0.006"
+                  fromto="0 0 -0.195 0 0 -0.201" material="foot_black" mass="0.01"/>
+          </body>
+        </body>
+      </body>
+
+      <!-- ============================================================ -->
+      <!-- 前左腿 Front Left (FL)                                        -->
+      <!-- ============================================================ -->
+      <body name="FL_hip_abd" pos="0.13 -0.062 0.005">
+        <joint name="FL_hip_abd" type="hinge" axis="1 0 0" range="-0.6 0.6"/>
+
+        <geom name="FL_abd_motor" type="cylinder" size="0.025 0.02"
+              fromto="0 0 0 0.035 0 0" material="motor_orange" mass="0.08"/>
+
+        <geom name="FL_hip_bracket" type="box" size="0.015 0.025 0.03"
+              pos="0.01 0 -0.01" material="body_dark" mass="0.02"/>
+
+        <body name="FL_hip_flex" pos="0 0 -0.03">
+          <joint name="FL_hip_flex" type="hinge" axis="0 1 0" range="-1.5 0.8"/>
+
+          <geom name="FL_flex_motor" type="cylinder" size="0.028 0.025"
+                fromto="0 -0.03 0 0 0.03 0" material="motor_orange" mass="0.10"/>
+
+          <geom name="FL_thigh_main" type="capsule" fromto="0 0 0 0 0 -0.18"
+                size="0.016" material="motor_orange" mass="0.22"/>
+
+          <geom name="FL_thigh_rib1" type="box" size="0.008 0.02 0.05"
+                pos="0 0 -0.06" material="body_dark" mass="0.02"/>
+          <geom name="FL_thigh_rib2" type="box" size="0.008 0.02 0.05"
+                pos="0 0 -0.13" material="body_dark" mass="0.02"/>
+
+          <geom name="FL_knee_motor" type="cylinder" size="0.022 0.02"
+                fromto="0 -0.025 -0.18 0 0.025 -0.18" material="body_dark" mass="0.04"/>
+
+          <body name="FL_knee_body" pos="0 0 -0.18">
+            <joint name="FL_knee" type="hinge" axis="0 1 0" range="-2.3 -0.1"/>
+
+            <geom name="FL_shin_main" type="capsule" fromto="0 0 0 0 0 -0.18"
+                  size="0.012" material="link_green" mass="0.12"/>
+
+            <geom name="FL_shin_strut" type="box" size="0.006 0.015 0.08"
+                  pos="0 0 -0.09" material="body_dark" mass="0.02"/>
+
+            <geom name="FL_foot" type="sphere" size="0.02" pos="0 0 -0.19"
+                  material="foot_black" mass="0.06"/>
+
+            <geom name="FL_foot_pad" type="cylinder" size="0.018 0.006"
+                  fromto="0 0 -0.195 0 0 -0.201" material="foot_black" mass="0.01"/>
+          </body>
+        </body>
+      </body>
+
+      <!-- ============================================================ -->
+      <!-- 后右腿 Back Right (BR)                                        -->
+      <!-- ============================================================ -->
+      <body name="BR_hip_abd" pos="-0.13 0.062 0.005">
+        <joint name="BR_hip_abd" type="hinge" axis="1 0 0" range="-0.6 0.6"/>
+
+        <geom name="BR_abd_motor" type="cylinder" size="0.025 0.02"
+              fromto="0 0 0 0.035 0 0" material="motor_orange" mass="0.08"/>
+
+        <geom name="BR_hip_bracket" type="box" size="0.015 0.025 0.03"
+              pos="0.01 0 -0.01" material="body_dark" mass="0.02"/>
+
+        <body name="BR_hip_flex" pos="0 0 -0.03">
+          <joint name="BR_hip_flex" type="hinge" axis="0 1 0" range="-0.8 1.5"/>
+
+          <geom name="BR_flex_motor" type="cylinder" size="0.028 0.025"
+                fromto="0 -0.03 0 0 0.03 0" material="motor_orange" mass="0.10"/>
+
+          <geom name="BR_thigh_main" type="capsule" fromto="0 0 0 0 0 -0.18"
+                size="0.016" material="motor_orange" mass="0.22"/>
+
+          <geom name="BR_thigh_rib1" type="box" size="0.008 0.02 0.05"
+                pos="0 0 -0.06" material="body_dark" mass="0.02"/>
+          <geom name="BR_thigh_rib2" type="box" size="0.008 0.02 0.05"
+                pos="0 0 -0.13" material="body_dark" mass="0.02"/>
+
+          <geom name="BR_knee_motor" type="cylinder" size="0.022 0.02"
+                fromto="0 -0.025 -0.18 0 0.025 -0.18" material="body_dark" mass="0.04"/>
+
+          <body name="BR_knee_body" pos="0 0 -0.18">
+            <joint name="BR_knee" type="hinge" axis="0 1 0" range="-2.3 -0.1"/>
+
+            <geom name="BR_shin_main" type="capsule" fromto="0 0 0 0 0 -0.18"
+                  size="0.012" material="link_green" mass="0.12"/>
+
+            <geom name="BR_shin_strut" type="box" size="0.006 0.015 0.08"
+                  pos="0 0 -0.09" material="body_dark" mass="0.02"/>
+
+            <geom name="BR_foot" type="sphere" size="0.02" pos="0 0 -0.19"
+                  material="foot_black" mass="0.06"/>
+
+            <geom name="BR_foot_pad" type="cylinder" size="0.018 0.006"
+                  fromto="0 0 -0.195 0 0 -0.201" material="foot_black" mass="0.01"/>
+          </body>
+        </body>
+      </body>
+
+      <!-- ============================================================ -->
+      <!-- 后左腿 Back Left (BL)                                         -->
+      <!-- ============================================================ -->
+      <body name="BL_hip_abd" pos="-0.13 -0.062 0.005">
+        <joint name="BL_hip_abd" type="hinge" axis="1 0 0" range="-0.6 0.6"/>
+
+        <geom name="BL_abd_motor" type="cylinder" size="0.025 0.02"
+              fromto="0 0 0 0.035 0 0" material="motor_orange" mass="0.08"/>
+
+        <geom name="BL_hip_bracket" type="box" size="0.015 0.025 0.03"
+              pos="0.01 0 -0.01" material="body_dark" mass="0.02"/>
+
+        <body name="BL_hip_flex" pos="0 0 -0.03">
+          <joint name="BL_hip_flex" type="hinge" axis="0 1 0" range="-0.8 1.5"/>
+
+          <geom name="BL_flex_motor" type="cylinder" size="0.028 0.025"
+                fromto="0 -0.03 0 0 0.03 0" material="motor_orange" mass="0.10"/>
+
+          <geom name="BL_thigh_main" type="capsule" fromto="0 0 0 0 0 -0.18"
+                size="0.016" material="motor_orange" mass="0.22"/>
+
+          <geom name="BL_thigh_rib1" type="box" size="0.008 0.02 0.05"
+                pos="0 0 -0.06" material="body_dark" mass="0.02"/>
+          <geom name="BL_thigh_rib2" type="box" size="0.008 0.02 0.05"
+                pos="0 0 -0.13" material="body_dark" mass="0.02"/>
+
+          <geom name="BL_knee_motor" type="cylinder" size="0.022 0.02"
+                fromto="0 -0.025 -0.18 0 0.025 -0.18" material="body_dark" mass="0.04"/>
+
+          <body name="BL_knee_body" pos="0 0 -0.18">
+            <joint name="BL_knee" type="hinge" axis="0 1 0" range="-2.3 -0.1"/>
+
+            <geom name="BL_shin_main" type="capsule" fromto="0 0 0 0 0 -0.18"
+                  size="0.012" material="link_green" mass="0.12"/>
+
+            <geom name="BL_shin_strut" type="box" size="0.006 0.015 0.08"
+                  pos="0 0 -0.09" material="body_dark" mass="0.02"/>
+
+            <geom name="BL_foot" type="sphere" size="0.02" pos="0 0 -0.19"
+                  material="foot_black" mass="0.06"/>
+
+            <geom name="BL_foot_pad" type="cylinder" size="0.018 0.006"
+                  fromto="0 0 -0.195 0 0 -0.201" material="foot_black" mass="0.01"/>
+          </body>
+        </body>
+      </body>
+
+    </body>
+  </worldbody>
+
+  <!-- ============================================================ -->
+  <!-- 执行器 - 12 个自由度 (每条腿3个)                              -->
+  <!-- Mini Cheetah 用的是 MIT Mini Cheetah 电机 (~18 Nm 峰值)       -->
+  <!-- ============================================================ -->
+  <actuator>
+    <!-- 前右 Front Right -->
+    <motor name="FR_hip_abd"  joint="FR_hip_abd"  gear="5"/>
+    <motor name="FR_hip_flex" joint="FR_hip_flex" gear="10"/>
+    <motor name="FR_knee"     joint="FR_knee"     gear="8"/>
+
+    <!-- 前左 Front Left -->
+    <motor name="FL_hip_abd"  joint="FL_hip_abd"  gear="5"/>
+    <motor name="FL_hip_flex" joint="FL_hip_flex" gear="10"/>
+    <motor name="FL_knee"     joint="FL_knee"     gear="8"/>
+
+    <!-- 后右 Back Right -->
+    <motor name="BR_hip_abd"  joint="BR_hip_abd"  gear="5"/>
+    <motor name="BR_hip_flex" joint="BR_hip_flex" gear="10"/>
+    <motor name="BR_knee"     joint="BR_knee"     gear="8"/>
+
+    <!-- 后左 Back Left -->
+    <motor name="BL_hip_abd"  joint="BL_hip_abd"  gear="5"/>
+    <motor name="BL_hip_flex" joint="BL_hip_flex" gear="10"/>
+    <motor name="BL_knee"     joint="BL_knee"     gear="8"/>
+  </actuator>
+
+  <!-- ============================================================ -->
+  <!-- 传感器                                                       -->
+  <!-- ============================================================ -->
+  <sensor>
+    <!-- 关节位置 -->
+    <jointpos name="FR_hip_abd_pos"  joint="FR_hip_abd"/>
+    <jointpos name="FR_hip_flex_pos" joint="FR_hip_flex"/>
+    <jointpos name="FR_knee_pos"     joint="FR_knee"/>
+    <jointpos name="FL_hip_abd_pos"  joint="FL_hip_abd"/>
+    <jointpos name="FL_hip_flex_pos" joint="FL_hip_flex"/>
+    <jointpos name="FL_knee_pos"     joint="FL_knee"/>
+    <jointpos name="BR_hip_abd_pos"  joint="BR_hip_abd"/>
+    <jointpos name="BR_hip_flex_pos" joint="BR_hip_flex"/>
+    <jointpos name="BR_knee_pos"     joint="BR_knee"/>
+    <jointpos name="BL_hip_abd_pos"  joint="BL_hip_abd"/>
+    <jointpos name="BL_hip_flex_pos" joint="BL_hip_flex"/>
+    <jointpos name="BL_knee_pos"     joint="BL_knee"/>
+
+    <!-- 关节速度 -->
+    <jointvel name="FR_hip_abd_vel"  joint="FR_hip_abd"/>
+    <jointvel name="FR_hip_flex_vel" joint="FR_hip_flex"/>
+    <jointvel name="FR_knee_vel"     joint="FR_knee"/>
+    <jointvel name="FL_hip_abd_vel"  joint="FL_hip_abd"/>
+    <jointvel name="FL_hip_flex_vel" joint="FL_hip_flex"/>
+    <jointvel name="FL_knee_vel"     joint="FL_knee"/>
+    <jointvel name="BR_hip_abd_vel"  joint="BR_hip_abd"/>
+    <jointvel name="BR_hip_flex_vel" joint="BR_hip_flex"/>
+    <jointvel name="BR_knee_vel"     joint="BR_knee"/>
+    <jointvel name="BL_hip_abd_vel"  joint="BL_hip_abd"/>
+    <jointvel name="BL_hip_flex_vel" joint="BL_hip_flex"/>
+    <jointvel name="BL_knee_vel"     joint="BL_knee"/>
+
+    <!-- 躯干姿态 -->
+    <framelinvel name="trunk_linvel" objtype="body" objname="trunk"/>
+    <frameangvel name="trunk_angvel" objtype="body" objname="trunk"/>
+  </sensor>
+</mujoco>
