@@ -1,0 +1,195 @@
+<?xml version="1.0"?>
+<mujoco model="Mini Cheetah">
+  <compiler angle="radian" autolimits="true"/>
+  
+  <option gravity="0 0 -9.81" timestep="0.002">
+    <flag warmstart="enable"/>
+  </option>
+  
+  <default>
+    <joint damping="0.2" armature="0.001"/>
+    <geom rgba="0.8 0.3 0.3 1" solimp="0.95 0.99 0.01" solref="0.005 1"/>
+    <motor ctrlrange="-20 20"/>
+  </default>
+  
+  <worldbody>
+    <geom name="floor" type="plane" size="10 10 0.1" rgba="0.9 0.9 0.9 1"/>
+    
+    <!-- 躯干（主体）Mini Cheetah 规格：约 3.5kg -->
+    <body name="trunk" pos="0 0 0.5" quat="1 0 0 0">
+      <freejoint name="root"/>
+      
+      <!-- 躯干主体：长方体 ~ 0.28m long, 0.12m wide, 0.08m tall -->
+      <geom name="body_main" type="box" size="0.14 0.06 0.04" 
+            rgba="0.15 0.35 0.75 1" mass="2.5"/>
+      
+      <!-- 电池/电子设备（顶部） -->
+      <geom name="battery" type="box" size="0.10 0.05 0.03" pos="0 0 0.05"
+            rgba="0.2 0.2 0.25 1" mass="1.0"/>
+      
+      <!-- ============================================ -->
+      <!-- 前右腿 Front Right -->
+      <!-- ============================================ -->
+      <body name="FR_hip" pos="0.12 0.06 0">
+        <!-- 髋外展/内收 (绕 x 轴) -->
+        <joint name="FR_hip_abd" type="hinge" axis="1 0 0" range="-0.8 0.8"/>
+        
+        <geom name="FR_hip_link" type="capsule" fromto="0 0 0 0 0 -0.05"
+              size="0.015" rgba="0.9 0.55 0.15 1" mass="0.08"/>
+        
+        <body name="FR_thigh" pos="0 0 -0.05">
+          <!-- 髋屈曲/伸展 (绕 y 轴) -->
+          <joint name="FR_hip_flex" type="hinge" axis="0 1 0" range="-2.0 0.5"/>
+          
+          <geom name="FR_thigh" type="capsule" fromto="0 0 0 0 0 -0.115"
+                size="0.012" rgba="0.9 0.55 0.15 1" mass="0.18"/>
+          
+          <body name="FR_shin" pos="0 0 -0.115">
+            <!-- 膝关节 (绕 y 轴) -->
+            <joint name="FR_knee" type="hinge" axis="0 1 0" range="-2.5 -0.1"/>
+            
+            <geom name="FR_shin" type="capsule" fromto="0 0 0 0 0 -0.115"
+                  size="0.01" rgba="0.25 0.75 0.3 1" mass="0.10"/>
+            
+            <!-- 脚 -->
+            <geom name="FR_foot" type="sphere" size="0.015" pos="0 0 -0.12"
+                  rgba="0.1 0.1 0.1 1" mass="0.02"/>
+          </body>
+        </body>
+      </body>
+      
+      <!-- ============================================ -->
+      <!-- 前左腿 Front Left -->
+      <!-- ============================================ -->
+      <body name="FL_hip" pos="0.12 -0.06 0">
+        <joint name="FL_hip_abd" type="hinge" axis="1 0 0" range="-0.8 0.8"/>
+        
+        <geom name="FL_hip_link" type="capsule" fromto="0 0 0 0 0 -0.05"
+              size="0.015" rgba="0.9 0.55 0.15 1" mass="0.08"/>
+        
+        <body name="FL_thigh" pos="0 0 -0.05">
+          <joint name="FL_hip_flex" type="hinge" axis="0 1 0" range="-2.0 0.5"/>
+          
+          <geom name="FL_thigh" type="capsule" fromto="0 0 0 0 0 -0.115"
+                size="0.012" rgba="0.9 0.55 0.15 1" mass="0.18"/>
+          
+          <body name="FL_shin" pos="0 0 -0.115">
+            <joint name="FL_knee" type="hinge" axis="0 1 0" range="-2.5 -0.1"/>
+            
+            <geom name="FL_shin" type="capsule" fromto="0 0 0 0 0 -0.115"
+                  size="0.01" rgba="0.25 0.75 0.3 1" mass="0.10"/>
+            
+            <geom name="FL_foot" type="sphere" size="0.015" pos="0 0 -0.12"
+                  rgba="0.1 0.1 0.1 1" mass="0.02"/>
+          </body>
+        </body>
+      </body>
+      
+      <!-- ============================================ -->
+      <!-- 后右腿 Back Right -->
+      <!-- ============================================ -->
+      <body name="BR_hip" pos="-0.12 0.06 0">
+        <joint name="BR_hip_abd" type="hinge" axis="1 0 0" range="-0.8 0.8"/>
+        
+        <geom name="BR_hip_link" type="capsule" fromto="0 0 0 0 0 -0.05"
+              size="0.015" rgba="0.6 0.3 0.8 1" mass="0.08"/>
+        
+        <body name="BR_thigh" pos="0 0 -0.05">
+          <joint name="BR_hip_flex" type="hinge" axis="0 1 0" range="-0.5 2.0"/>
+          
+          <geom name="BR_thigh" type="capsule" fromto="0 0 0 0 0 -0.115"
+                size="0.012" rgba="0.6 0.3 0.8 1" mass="0.18"/>
+          
+          <body name="BR_shin" pos="0 0 -0.115">
+            <joint name="BR_knee" type="hinge" axis="0 1 0" range="-2.5 -0.1"/>
+            
+            <geom name="BR_shin" type="capsule" fromto="0 0 0 0 0 -0.115"
+                  size="0.01" rgba="0.25 0.75 0.3 1" mass="0.10"/>
+            
+            <geom name="BR_foot" type="sphere" size="0.015" pos="0 0 -0.12"
+                  rgba="0.1 0.1 0.1 1" mass="0.02"/>
+          </body>
+        </body>
+      </body>
+      
+      <!-- ============================================ -->
+      <!-- 后左腿 Back Left -->
+      <!-- ============================================ -->
+      <body name="BL_hip" pos="-0.12 -0.06 0">
+        <joint name="BL_hip_abd" type="hinge" axis="1 0 0" range="-0.8 0.8"/>
+        
+        <geom name="BL_hip_link" type="capsule" fromto="0 0 0 0 0 -0.05"
+              size="0.015" rgba="0.6 0.3 0.8 1" mass="0.08"/>
+        
+        <body name="BL_thigh" pos="0 0 -0.05">
+          <joint name="BL_hip_flex" type="hinge" axis="0 1 0" range="-0.5 2.0"/>
+          
+          <geom name="BL_thigh" type="capsule" fromto="0 0 0 0 0 -0.115"
+                size="0.012" rgba="0.6 0.3 0.8 1" mass="0.18"/>
+          
+          <body name="BL_shin" pos="0 0 -0.115">
+            <joint name="BL_knee" type="hinge" axis="0 1 0" range="-2.5 -0.1"/>
+            
+            <geom name="BL_shin" type="capsule" fromto="0 0 0 0 0 -0.115"
+                  size="0.01" rgba="0.25 0.75 0.3 1" mass="0.10"/>
+            
+            <geom name="BL_foot" type="sphere" size="0.015" pos="0 0 -0.12"
+                  rgba="0.1 0.1 0.1 1" mass="0.02"/>
+          </body>
+        </body>
+      </body>
+      
+    </body>
+  </worldbody>
+  
+  <!-- 执行器：每个关节一个电机（Mini Cheetah 电机力矩更大） -->
+  <actuator>
+    <!-- 前右 -->
+    <motor name="FR_hip_abd"  joint="FR_hip_abd"  gear="3"/>
+    <motor name="FR_hip_flex" joint="FR_hip_flex" gear="6"/>
+    <motor name="FR_knee"     joint="FR_knee"     gear="5"/>
+    
+    <!-- 前左 -->
+    <motor name="FL_hip_abd"  joint="FL_hip_abd"  gear="3"/>
+    <motor name="FL_hip_flex" joint="FL_hip_flex" gear="6"/>
+    <motor name="FL_knee"     joint="FL_knee"     gear="5"/>
+    
+    <!-- 后右 -->
+    <motor name="BR_hip_abd"  joint="BR_hip_abd"  gear="3"/>
+    <motor name="BR_hip_flex" joint="BR_hip_flex" gear="6"/>
+    <motor name="BR_knee"     joint="BR_knee"     gear="5"/>
+    
+    <!-- 后左 -->
+    <motor name="BL_hip_abd"  joint="BL_hip_abd"  gear="3"/>
+    <motor name="BL_hip_flex" joint="BL_hip_flex" gear="6"/>
+    <motor name="BL_knee"     joint="BL_knee"     gear="5"/>
+  </actuator>
+  
+  <sensor>
+    <jointpos name="FR_hip_abd_pos"  joint="FR_hip_abd"/>
+    <jointpos name="FR_hip_flex_pos" joint="FR_hip_flex"/>
+    <jointpos name="FR_knee_pos"     joint="FR_knee"/>
+    <jointpos name="FL_hip_abd_pos"  joint="FL_hip_abd"/>
+    <jointpos name="FL_hip_flex_pos" joint="FL_hip_flex"/>
+    <jointpos name="FL_knee_pos"     joint="FL_knee"/>
+    <jointpos name="BR_hip_abd_pos"  joint="BR_hip_abd"/>
+    <jointpos name="BR_hip_flex_pos" joint="BR_hip_flex"/>
+    <jointpos name="BR_knee_pos"     joint="BR_knee"/>
+    <jointpos name="BL_hip_abd_pos"  joint="BL_hip_abd"/>
+    <jointpos name="BL_hip_flex_pos" joint="BL_hip_flex"/>
+    <jointpos name="BL_knee_pos"     joint="BL_knee"/>
+    
+    <jointvel name="FR_hip_abd_vel"  joint="FR_hip_abd"/>
+    <jointvel name="FR_hip_flex_vel" joint="FR_hip_flex"/>
+    <jointvel name="FR_knee_vel"     joint="FR_knee"/>
+    <jointvel name="FL_hip_abd_vel"  joint="FL_hip_abd"/>
+    <jointvel name="FL_hip_flex_vel" joint="FL_hip_flex"/>
+    <jointvel name="FL_knee_vel"     joint="FL_knee"/>
+    <jointvel name="BR_hip_abd_vel"  joint="BR_hip_abd"/>
+    <jointvel name="BR_hip_flex_vel" joint="BR_hip_flex"/>
+    <jointvel name="BR_knee_vel"     joint="BR_knee"/>
+    <jointvel name="BL_hip_abd_vel"  joint="BL_hip_abd"/>
+    <jointvel name="BL_hip_flex_vel" joint="BL_hip_flex"/>
+    <jointvel name="BL_knee_vel"     joint="BL_knee"/>
+  </sensor>
+</mujoco>
