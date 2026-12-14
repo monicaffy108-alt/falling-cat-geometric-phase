@@ -1,0 +1,56 @@
+# Open Science app (separate tool)
+open-science-app/
+.open-science-profile/
+.open-science-storage/
+.open-science-credential-bootstrap/
+.pip-cache/
+.npm-cache/
+venv/
+home/
+
+# Cheetah-Software (separate reference repo)
+Cheetah-Software/
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+*.egg
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# MuJoCo
+*.mjb
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Data
+*.csv
+*.npy
+*.npz
+
+# Temp
+tmp/
+temp/
+*.tmp

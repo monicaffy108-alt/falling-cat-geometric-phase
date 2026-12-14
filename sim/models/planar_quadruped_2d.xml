@@ -1,0 +1,113 @@
+<!--
+  2D Planar Quadruped Model (Square Cat inspired)
+  - 只在 X-Z 平面内运动（2D）
+  - 躯干 + 前后两条腿（每条腿有髋 + 膝两个关节）
+  - 对应 Square Cat 的平面俯仰转正问题
+  - 可通过调节腿部关节产生形状变化，验证几何相位
+  
+  关节顺序（按 qpos 索引）：
+    0-2: 基座 (free joint: x, z, pitch) — 但我们限制在 2D
+    实际上用 mujoco 时 free joint 是 7D (quat)，但我们只在 sagittal plane 初始化
+  关节名：
+    front_hip_joint  (abduction 固定，只留 hip pitch)
+    front_knee_joint
+    back_hip_joint
+    back_knee_joint
+-->
+<mujoco model="planar_quadruped_2d">
+  <compiler angle="radian" coordinate="local"/>
+  <option gravity="0 0 -9.81" timestep="0.001"/>
+  <size njmax="500" nconmax="100"/>
+
+  <worldbody>
+    <!-- 地面 -->
+    <geom name="floor" type="plane" size="10 10 0.1" rgba="0.8 0.9 0.8 1"/>
+
+    <!-- ========== 躯干 ========== -->
+    <body name="torso" pos="0 0 1.0">
+      <!-- 自由关节，但我们初始化为只有 pitch 旋转（2D 平面） -->
+      <freejoint name="root"/>
+      
+      <!-- 躯干主体：一个盒子，长度 0.4m，宽度 0.1m，高度 0.15m -->
+      <geom name="torso_body" type="box" size="0.2 0.05 0.075" 
+            mass="2.0" rgba="0.3 0.5 0.8 1"/>
+      
+      <!-- 惯性属性（近似均匀长方体） -->
+      <inertial pos="0 0 0" mass="2.0" 
+                diaginertia="0.01 0.03 0.035"/>
+
+      <!-- ========== 前腿 ========== -->
+      <!-- 前髋部 -->
+      <body name="front_hip" pos="0.18 0 -0.05">
+        <!-- 限制为只有 pitch 旋转（2D 平面） -->
+        <joint name="front_hip_joint" type="hinge" axis="0 1 0"
+               range="-1.57 1.57" damping="0.01"/>
+        <geom name="front_hip_link" type="capsule" fromto="0 0 0 0 0 -0.15" 
+              size="0.025" mass="0.2" rgba="0.8 0.4 0.3 1"/>
+        
+        <!-- 前膝部 -->
+        <body name="front_knee" pos="0 0 -0.15">
+          <joint name="front_knee_joint" type="hinge" axis="0 1 0"
+                 range="-2.5 0.5" damping="0.01"/>
+          <geom name="front_knee_link" type="capsule" fromto="0 0 0 0 0 -0.15" 
+                size="0.025" mass="0.15" rgba="0.9 0.6 0.4 1"/>
+          
+          <!-- 前足（小球） -->
+          <body name="front_foot" pos="0 0 -0.15">
+            <geom name="front_foot_geom" type="sphere" size="0.02" 
+                  mass="0.05" rgba="0.2 0.2 0.2 1"
+                  condim="3" friction="1.0 0.05 0.05"/>
+          </body>
+        </body>
+      </body>
+
+      <!-- ========== 后腿 ========== -->
+      <!-- 后髋部 -->
+      <body name="back_hip" pos="-0.18 0 -0.05">
+        <joint name="back_hip_joint" type="hinge" axis="0 1 0"
+               range="-1.57 1.57" damping="0.01"/>
+        <geom name="back_hip_link" type="capsule" fromto="0 0 0 0 0 -0.15" 
+              size="0.025" mass="0.2" rgba="0.3 0.7 0.5 1"/>
+        
+        <!-- 后膝部 -->
+        <body name="back_knee" pos="0 0 -0.15">
+          <joint name="back_knee_joint" type="hinge" axis="0 1 0"
+                 range="-2.5 0.5" damping="0.01"/>
+          <geom name="back_knee_link" type="capsule" fromto="0 0 0 0 0 -0.15" 
+                size="0.025" mass="0.15" rgba="0.5 0.8 0.6 1"/>
+          
+          <!-- 后足 -->
+          <body name="back_foot" pos="0 0 -0.15">
+            <geom name="back_foot_geom" type="sphere" size="0.02" 
+                  mass="0.05" rgba="0.2 0.2 0.2 1"
+                  condim="3" friction="1.0 0.05 0.05"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <!-- 驱动器：PD 控制 -->
+  <actuator>
+    <motor name="front_hip_motor"  joint="front_hip_joint"  gear="1.0" ctrlrange="-5 5"/>
+    <motor name="front_knee_motor" joint="front_knee_joint" gear="1.0" ctrlrange="-5 5"/>
+    <motor name="back_hip_motor"   joint="back_hip_joint"   gear="1.0" ctrlrange="-5 5"/>
+    <motor name="back_knee_motor"  joint="back_knee_joint"  gear="1.0" ctrlrange="-5 5"/>
+  </actuator>
+
+  <!-- 传感器 -->
+  <sensor>
+    <jointpos name="front_hip_pos"  joint="front_hip_joint"/>
+    <jointpos name="front_knee_pos" joint="front_knee_joint"/>
+    <jointpos name="back_hip_pos"   joint="back_hip_joint"/>
+    <jointpos name="back_knee_pos"  joint="back_knee_joint"/>
+    <jointvel name="front_hip_vel"  joint="front_hip_joint"/>
+    <jointvel name="front_knee_vel" joint="front_knee_joint"/>
+    <jointvel name="back_hip_vel"   joint="back_hip_joint"/>
+    <jointvel name="back_knee_vel"  joint="back_knee_joint"/>
+    <!-- 躯干方向（四元数 -> 我们计算 pitch） -->
+    <framequat name="torso_quat" objtype="body" objname="torso"/>
+    <framelinvel name="torso_linvel" objtype="body" objname="torso"/>
+    <frameangvel name="torso_angvel" objtype="body" objname="torso"/>
+  </sensor>
+</mujoco>
