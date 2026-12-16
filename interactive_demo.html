@@ -76,11 +76,15 @@
     display: flex;
     gap: 28px;
     font-size: 13px;
-    color: var(--text-secondary);
   }
   
-  .nav-links span { cursor: pointer; transition: color 0.15s; }
-  .nav-links span:hover { color: var(--text-primary); }
+  .nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  
+  .nav-links a:hover { color: var(--text-primary); }
   
   /* ====== Hero ====== */
   .hero {
@@ -427,6 +431,105 @@
   .leg-bl { top: 105px; left: 45px; }
   .leg-br { top: 105px; right: 50px; }
   
+  /* ====== Stage overlay ====== */
+  .stage-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(250, 250, 252, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    animation: fadeIn 0.3s ease;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .overlay-content {
+    text-align: center;
+  }
+  
+  .overlay-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    background: #e8f1ff;
+    color: var(--accent);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  
+  .overlay-badge.success {
+    background: #e8f8ee;
+    color: var(--green);
+  }
+  
+  .overlay-rot {
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    color: var(--text-primary);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  
+  .overlay-rot.success { color: var(--green); }
+  
+  .overlay-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+  
+  .overlay-status {
+    font-size: 13px;
+    color: var(--text-tertiary);
+  }
+  
+  /* ====== Progress bar ====== */
+  .progress-row {
+    margin-bottom: 4px;
+  }
+  
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  
+  .progress-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  
+  .progress-val {
+    font-size: 13px;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  
+  .progress-bar {
+    height: 6px;
+    background: #e5e5ea;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #007AFF, #34c759);
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+  
   /* ====== Metrics ====== */
   .metrics-grid {
     display: grid;
@@ -655,9 +758,9 @@
   <div class="nav-inner">
     <div class="nav-title">🐱 Falling Cat</div>
     <div class="nav-links">
-      <span>Simulator</span>
-      <span>Research</span>
-      <span>Paper</span>
+      <a href="#simulator">Simulator</a>
+      <a href="#research">Research</a>
+      <a href="paper.pdf" target="_blank">Paper ↗</a>
     </div>
   </div>
 </nav>
@@ -672,7 +775,7 @@
   </section>
   
   <!-- App -->
-  <section class="app-section">
+  <section class="app-section" id="simulator">
     <div class="app-card">
       <div class="app-grid">
         
@@ -759,6 +862,24 @@
                 <div class="cat-leg-3d leg-br" id="legBR"></div>
               </div>
             </div>
+            <div class="stage-overlay" id="stageOverlay" style="display:none">
+              <div class="overlay-content">
+                <div class="overlay-badge" id="overlayBadge">Simulation Complete</div>
+                <div class="overlay-rot" id="overlayRot">0.0°</div>
+                <div class="overlay-label">total rotation</div>
+                <div class="overlay-status" id="overlayStatus">Did not right — needs 180°</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="progress-row">
+            <div class="progress-info">
+              <span class="progress-label">Progress</span>
+              <span class="progress-val" id="progressVal">0 / 3 cycles</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
           </div>
           
           <div class="metrics-grid">
@@ -786,7 +907,7 @@
   </section>
   
   <!-- Chart -->
-  <section class="chart-section">
+  <section class="chart-section" id="research">
     <h2 class="section-title">Efficiency Scale-up</h2>
     <p class="section-subtitle">How righting performance grows with spine segments</p>
     
@@ -1074,6 +1195,9 @@ function drawChart() {
 }
 
 // ====== Animation ======
+const TOTAL_CYCLES = 3;
+let currentCycle = 0;
+
 function animate(timestamp) {
   if (!state.playing) return;
   if (!state.startTime) state.startTime = timestamp;
@@ -1081,7 +1205,27 @@ function animate(timestamp) {
   
   const rot = getRotation();
   const phase = elapsed * state.frequency * 2 * Math.PI;
-  const totalRot = (elapsed * state.frequency) * rot;
+  const cyclesElapsed = elapsed * state.frequency;
+  const totalRot = cyclesElapsed * rot;
+  
+  // Update progress
+  const progress = Math.min(cyclesElapsed / TOTAL_CYCLES, 1);
+  document.getElementById('progressFill').style.width = (progress * 100) + '%';
+  document.getElementById('progressVal').textContent = 
+    cyclesElapsed.toFixed(1) + ' / ' + TOTAL_CYCLES + ' cycles';
+  
+  // Stop after TOTAL_CYCLES
+  if (cyclesElapsed >= TOTAL_CYCLES) {
+    state.playing = false;
+    const btn = document.getElementById('playBtn');
+    btn.textContent = '↻ Run Again';
+    btn.classList.remove('playing');
+    if (state.animFrame) cancelAnimationFrame(state.animFrame);
+    
+    // Show result overlay
+    showResultOverlay(rot * TOTAL_CYCLES);
+    return;
+  }
   
   const body = document.getElementById('catBody');
   if (state.mode === 'pitch') {
@@ -1108,6 +1252,34 @@ function animate(timestamp) {
   state.animFrame = requestAnimationFrame(animate);
 }
 
+function showResultOverlay(totalDeg) {
+  const overlay = document.getElementById('stageOverlay');
+  const badge = document.getElementById('overlayBadge');
+  const rotEl = document.getElementById('overlayRot');
+  const statusEl = document.getElementById('overlayStatus');
+  
+  rotEl.textContent = totalDeg.toFixed(1) + '°';
+  
+  if (totalDeg >= 170) {
+    badge.textContent = '✓ Righting Successful';
+    badge.className = 'overlay-badge success';
+    rotEl.className = 'overlay-rot success';
+    statusEl.textContent = 'Cat lands on its feet!';
+  } else {
+    const needed = 180 - totalDeg;
+    badge.textContent = 'Simulation Complete';
+    badge.className = 'overlay-badge';
+    rotEl.className = 'overlay-rot';
+    statusEl.textContent = 'Needs ' + needed.toFixed(0) + '° more to right. Try more vertebrae or iLQR.';
+  }
+  
+  overlay.style.display = 'flex';
+}
+
+function hideResultOverlay() {
+  document.getElementById('stageOverlay').style.display = 'none';
+}
+
 function togglePlay() {
   state.playing = !state.playing;
   const btn = document.getElementById('playBtn');
@@ -1115,6 +1287,7 @@ function togglePlay() {
   if (state.playing) {
     btn.textContent = '⏸ Pause';
     btn.classList.add('playing');
+    hideResultOverlay();
     state.startTime = 0;
     state.animFrame = requestAnimationFrame(animate);
   } else {
