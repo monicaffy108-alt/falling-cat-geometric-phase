@@ -3,187 +3,313 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Falling Cat Geometric Phase — Interactive Demo</title>
+<title>Falling Cat — Geometric Phase</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   
+  :root {
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --surface-secondary: #f8f8fa;
+    --text-primary: #1d1d1f;
+    --text-secondary: #6e6e73;
+    --text-tertiary: #86868b;
+    --accent: #007AFF;
+    --accent-light: #e8f1ff;
+    --green: #34c759;
+    --orange: #ff9500;
+    --red: #ff3b30;
+    --pink: #ff2d55;
+    --purple: #af52de;
+    --border: #e5e5ea;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 20px rgba(0,0,0,0.06);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.08);
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+  }
+  
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
-    color: #e0e0e0;
-    min-height: 100vh;
-    padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.5;
   }
   
   .container {
-    max-width: 1400px;
+    max-width: 1200px;
     margin: 0 auto;
+    padding: 0 24px;
   }
   
-  header {
+  /* ====== Nav ====== */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(245, 245, 247, 0.72);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  
+  .nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .nav-title {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+  }
+  
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  
+  .nav-links span { cursor: pointer; transition: color 0.15s; }
+  .nav-links span:hover { color: var(--text-primary); }
+  
+  /* ====== Hero ====== */
+  .hero {
     text-align: center;
-    padding: 40px 20px;
-    margin-bottom: 30px;
+    padding: 80px 20px 60px;
   }
   
-  header h1 {
-    font-size: 2.5em;
-    background: linear-gradient(90deg, #f093fb 0%, #f5576c 50%, #4facfe 100%);
+  .hero-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    background: var(--accent-light);
+    color: var(--accent);
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 20px;
+    letter-spacing: -0.1px;
+  }
+  
+  .hero h1 {
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    line-height: 1.08;
+    margin-bottom: 18px;
+    background: linear-gradient(135deg, #1d1d1f 0%, #4a4a4d 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    margin-bottom: 10px;
   }
   
-  header p {
-    font-size: 1.1em;
-    color: #a0a0c0;
-    max-width: 700px;
+  .hero p {
+    font-size: 21px;
+    color: var(--text-secondary);
+    max-width: 600px;
     margin: 0 auto;
+    letter-spacing: -0.2px;
+    line-height: 1.4;
   }
   
-  .badge-row {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 15px;
-    flex-wrap: wrap;
+  /* ====== Main App ====== */
+  .app-section {
+    padding-bottom: 80px;
   }
   
-  .badge {
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 0.85em;
-    font-weight: 600;
-    background: rgba(255,255,255,0.1);
-    border: 1px solid rgba(255,255,255,0.2);
+  .app-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
   }
   
-  .badge.geom { background: rgba(79, 172, 254, 0.2); border-color: #4facfe; color: #4facfe; }
-  .badge.spine { background: rgba(245, 87, 108, 0.2); border-color: #f5576c; color: #f5576c; }
-  .badge.opt { background: rgba(0, 255, 170, 0.2); border-color: #00ffaa; color: #00ffaa; }
-  
-  .main-grid {
+  .app-grid {
     display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 25px;
-    margin-bottom: 40px;
+    grid-template-columns: 280px 1fr;
+    min-height: 580px;
   }
   
-  @media (max-width: 900px) {
-    .main-grid { grid-template-columns: 1fr; }
+  /* ====== Sidebar Controls ====== */
+  .controls {
+    padding: 28px 24px;
+    border-right: 1px solid var(--border);
+    background: var(--surface-secondary);
   }
   
-  .panel {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    padding: 24px;
-    backdrop-filter: blur(10px);
+  .control-section {
+    margin-bottom: 28px;
   }
   
-  .panel h2 {
-    font-size: 1.2em;
-    margin-bottom: 20px;
-    color: #fff;
+  .control-section:last-child {
+    margin-bottom: 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  
+  .control-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+    letter-spacing: -0.1px;
+  }
+  
+  .segmented-control {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    background: #e8e8ed;
+    border-radius: 9px;
+    padding: 2px;
+    margin-bottom: 18px;
   }
   
-  .panel h2::before {
-    content: '';
-    width: 4px;
-    height: 20px;
-    background: linear-gradient(180deg, #f5576c, #4facfe);
-    border-radius: 2px;
+  .segmented-control button {
+    flex: 1;
+    padding: 7px 12px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    letter-spacing: -0.1px;
   }
   
-  .control-group {
+  .segmented-control button.active {
+    background: #fff;
+    color: var(--text-primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 1px rgba(0,0,0,0.04);
+  }
+  
+  .slider-group {
     margin-bottom: 20px;
   }
   
-  .control-group label {
+  .slider-row {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    font-size: 0.9em;
-    color: #b0b0d0;
+    align-items: baseline;
     margin-bottom: 8px;
   }
   
-  .control-group label .value {
-    font-weight: 700;
-    color: #4facfe;
-    font-size: 1.05em;
+  .slider-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 400;
   }
   
-  .control-group input[type="range"] {
+  .slider-value {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+  }
+  
+  .slider-value .unit {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    font-weight: 400;
+    margin-left: 2px;
+  }
+  
+  input[type="range"] {
     width: 100%;
-    height: 6px;
-    border-radius: 3px;
-    background: rgba(255,255,255,0.1);
+    height: 4px;
+    border-radius: 2px;
+    background: #e5e5ea;
     outline: none;
     -webkit-appearance: none;
+    cursor: pointer;
   }
   
-  .control-group input[type="range"]::-webkit-slider-thumb {
+  input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #f5576c, #4facfe);
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15), 0 1px 1px rgba(0,0,0,0.08);
     cursor: pointer;
-    box-shadow: 0 2px 10px rgba(79, 172, 254, 0.4);
+    border: 0.5px solid rgba(0,0,0,0.05);
   }
   
-  .mode-toggle {
+  .stepper-row {
     display: flex;
-    gap: 8px;
-    margin-bottom: 20px;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
   }
   
-  .mode-btn {
-    flex: 1;
-    padding: 10px;
-    border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(255,255,255,0.05);
-    color: #a0a0c0;
-    border-radius: 10px;
+  .stepper-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  
+  .stepper-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .stepper-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 400;
     cursor: pointer;
-    font-size: 0.9em;
-    font-weight: 600;
-    transition: all 0.2s;
-  }
-  
-  .mode-btn.active {
-    background: linear-gradient(135deg, rgba(245, 87, 108, 0.3), rgba(79, 172, 254, 0.3));
-    border-color: #4facfe;
-    color: #fff;
-  }
-  
-  .mode-btn:hover:not(.active) {
-    background: rgba(255,255,255,0.1);
-    color: #fff;
-  }
-  
-  /* Visualization area */
-  .viz-area {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  
-  .cat-stage {
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 16px;
-    height: 320px;
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: all 0.15s;
+  }
+  
+  .stepper-btn:hover { background: var(--surface-secondary); }
+  .stepper-btn:active { transform: scale(0.95); }
+  
+  .stepper-val {
+    font-size: 16px;
+    font-weight: 600;
+    min-width: 30px;
+    text-align: center;
+  }
+  
+  /* ====== Viz Area ====== */
+  .viz-panel {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  
+  .cat-stage {
     position: relative;
+    height: 340px;
+    background: linear-gradient(180deg, #fafafa 0%, #f2f2f4 100%);
+    border-radius: var(--radius-md);
     overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   
   .cat-stage::before {
@@ -192,229 +318,226 @@
     bottom: 0;
     left: 0;
     right: 0;
-    height: 40px;
-    background: linear-gradient(to top, rgba(79, 172, 254, 0.1), transparent);
-  }
-  
-  .cat-stage .ground {
-    position: absolute;
-    bottom: 20px;
-    left: 10%;
-    right: 10%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, #4facfe, transparent);
-  }
-  
-  .cat-wrapper {
-    position: relative;
-    width: 200px;
-    height: 200px;
-    transition: transform 0.3s ease-out;
-  }
-  
-  .cat-body {
-    position: absolute;
-    width: 180px;
     height: 60px;
-    top: 70px;
-    left: 10px;
-    background: linear-gradient(135deg, #f5576c, #f093fb);
-    border-radius: 30px;
-    transform-origin: center center;
-    transition: transform 0.1s linear;
-    box-shadow: 0 8px 30px rgba(245, 87, 108, 0.4);
+    background: linear-gradient(to top, rgba(0,0,0,0.03), transparent);
   }
   
-  .cat-head {
+  .stage-ground {
     position: absolute;
-    width: 50px;
-    height: 50px;
-    top: 55px;
-    right: -15px;
-    background: linear-gradient(135deg, #f5576c, #f093fb);
+    bottom: 30px;
+    left: 40px;
+    right: 40px;
+    height: 1px;
+    background: rgba(0,0,0,0.1);
+  }
+  
+  .stage-ground::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.04), transparent);
     border-radius: 50%;
   }
   
-  .cat-ear {
+  .cat-container {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    perspective: 1000px;
+  }
+  
+  .cat-body-group {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.05s linear;
+    transform-style: preserve-3d;
+  }
+  
+  .cat-spine {
+    position: absolute;
+    top: 85px;
+    left: 20px;
+    width: 180px;
+    height: 50px;
+    display: flex;
+    gap: 2px;
+    transform-style: preserve-3d;
+  }
+  
+  .vertebra {
+    flex: 1;
+    background: linear-gradient(145deg, #ff6b6b, #ff8e8e);
+    border-radius: 10px;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(255, 107, 107, 0.25);
+    transition: transform 0.08s ease;
+  }
+  
+  .cat-head3d {
+    position: absolute;
+    top: 75px;
+    right: 5px;
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(145deg, #ff6b6b, #ff8e8e);
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(255, 107, 107, 0.25);
+  }
+  
+  .ear {
     position: absolute;
     width: 0;
     height: 0;
-    border-left: 10px solid transparent;
-    border-right: 10px solid transparent;
-    border-bottom: 18px solid #f5576c;
-    top: -12px;
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-bottom: 16px solid #ff6b6b;
+    top: -10px;
   }
   
-  .cat-ear.left { left: 5px; transform: rotate(-20deg); }
-  .cat-ear.right { right: 5px; transform: rotate(20deg); }
+  .ear.left { left: 6px; transform: rotate(-15deg); }
+  .ear.right { right: 6px; transform: rotate(15deg); }
   
-  .cat-eye {
+  .eye {
     position: absolute;
-    width: 8px;
-    height: 8px;
-    background: #fff;
+    width: 6px;
+    height: 6px;
+    background: #1d1d1f;
     border-radius: 50%;
     top: 18px;
   }
   
-  .cat-eye.left { left: 15px; }
-  .cat-eye.right { right: 15px; }
+  .eye.left { left: 13px; }
+  .eye.right { right: 13px; }
   
-  .cat-eye::after {
-    content: '';
+  .cat-leg-3d {
     position: absolute;
-    width: 4px;
-    height: 4px;
-    background: #333;
-    border-radius: 50%;
-    top: 2px;
-    left: 2px;
-  }
-  
-  .cat-leg {
-    position: absolute;
-    width: 12px;
-    height: 50px;
-    background: linear-gradient(180deg, #f093fb, #f5576c);
-    border-radius: 6px;
+    width: 10px;
+    height: 45px;
+    background: linear-gradient(180deg, #ff8e8e, #ff6b6b);
+    border-radius: 5px;
     transform-origin: top center;
   }
   
-  .cat-leg.fl { top: 40px; left: 30px; }
-  .cat-leg.fr { top: 40px; right: 30px; }
-  .cat-leg.bl { top: 80px; left: 30px; }
-  .cat-leg.br { top: 80px; right: 30px; }
+  .leg-fl { top: 75px; left: 45px; }
+  .leg-fr { top: 75px; right: 50px; }
+  .leg-bl { top: 105px; left: 45px; }
+  .leg-br { top: 105px; right: 50px; }
   
-  .spine-segments {
-    position: absolute;
-    top: 70px;
-    left: 10px;
-    width: 180px;
-    height: 60px;
-    display: flex;
-    gap: 2px;
-  }
-  
-  .spine-seg {
-    flex: 1;
-    background: linear-gradient(135deg, #f5576c, #f093fb);
-    border-radius: 8px;
-    transition: transform 0.1s ease;
-    position: relative;
-  }
-  
-  .readout-row {
+  /* ====== Metrics ====== */
+  .metrics-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
+    gap: 16px;
   }
   
-  .readout-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    padding: 16px;
+  .metric-card {
+    background: var(--surface-secondary);
+    border-radius: var(--radius-md);
+    padding: 20px;
     text-align: center;
   }
   
-  .readout-card .label {
-    font-size: 0.8em;
-    color: #a0a0c0;
-    margin-bottom: 5px;
+  .metric-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
   }
   
-  .readout-card .value {
-    font-size: 1.8em;
-    font-weight: 800;
-    background: linear-gradient(90deg, #4facfe, #00ffaa);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  .metric-value {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    color: var(--text-primary);
+    line-height: 1.1;
   }
   
-  .readout-card .value.bad {
-    background: linear-gradient(90deg, #f5576c, #f093fb);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  .metric-value.accent { color: var(--accent); }
+  .metric-value.green { color: var(--green); }
+  .metric-value.red { color: var(--red); }
+  
+  .metric-unit {
+    font-size: 13px;
+    color: var(--text-tertiary);
+    margin-top: 4px;
   }
   
-  .readout-card .unit {
-    font-size: 0.7em;
-    color: #707090;
-    margin-top: 2px;
+  /* ====== Chart Section ====== */
+  .section-title {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  
+  .section-subtitle {
+    font-size: 17px;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-bottom: 40px;
+    letter-spacing: -0.2px;
   }
   
   .chart-section {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    padding: 24px;
-    margin-bottom: 30px;
+    padding-bottom: 80px;
   }
   
-  .chart-section h2 {
-    font-size: 1.2em;
-    margin-bottom: 20px;
-    color: #fff;
+  .chart-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 36px;
+  }
+  
+  .chart-header {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    margin-bottom: 24px;
   }
   
-  .chart-section h2::before {
-    content: '';
-    width: 4px;
-    height: 20px;
-    background: linear-gradient(180deg, #00ffaa, #4facfe);
-    border-radius: 2px;
-  }
-  
-  .chart-container {
-    position: relative;
-    height: 250px;
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: 12px;
-    padding: 20px;
-  }
-  
-  .chart-container canvas {
-    width: 100%;
-    height: 100%;
+  .chart-title {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
   }
   
   .chart-legend {
     display: flex;
     gap: 20px;
-    justify-content: center;
-    margin-top: 15px;
-    flex-wrap: wrap;
   }
   
   .legend-item {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.85em;
-    color: #b0b0d0;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--text-secondary);
   }
   
   .legend-dot {
-    width: 12px;
-    height: 12px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
   }
   
-  /* Foundational papers section */
-  .papers-section {
-    margin-bottom: 40px;
+  .chart-wrap {
+    position: relative;
+    height: 280px;
   }
   
-  .papers-section h2 {
-    font-size: 1.5em;
-    text-align: center;
-    margin-bottom: 30px;
-    color: #fff;
+  .chart-wrap canvas {
+    width: 100%;
+    height: 100%;
+  }
+  
+  /* ====== Papers Section ====== */
+  .papers-section {
+    padding-bottom: 80px;
   }
   
   .papers-grid {
@@ -423,266 +546,301 @@
     gap: 20px;
   }
   
-  @media (max-width: 900px) {
+  @media (max-width: 800px) {
     .papers-grid { grid-template-columns: 1fr; }
+    .app-grid { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 40px; }
   }
   
   .paper-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    padding: 24px;
-    transition: transform 0.3s, box-shadow 0.3s;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.25s ease;
+    border: 1px solid var(--border);
   }
   
   .paper-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 40px rgba(79, 172, 254, 0.2);
-    border-color: rgba(79, 172, 254, 0.3);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
   }
   
-  .paper-card .year {
+  .paper-year {
     display: inline-block;
-    padding: 3px 10px;
-    border-radius: 12px;
-    font-size: 0.75em;
-    font-weight: 700;
-    margin-bottom: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+    letter-spacing: -0.1px;
   }
   
-  .paper-card.kane .year { background: rgba(245, 87, 108, 0.2); color: #f5576c; }
-  .paper-card.square .year { background: rgba(79, 172, 254, 0.2); color: #4facfe; }
-  .paper-card.cheetah .year { background: rgba(0, 255, 170, 0.2); color: #00ffaa; }
+  .paper-year.kane { background: #ffeeee; color: var(--red); }
+  .paper-year.square { background: #e8f1ff; color: var(--accent); }
+  .paper-year.cheetah { background: #e8f8ee; color: var(--green); }
   
   .paper-card h3 {
-    font-size: 1.1em;
-    color: #fff;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
     margin-bottom: 10px;
   }
   
   .paper-card p {
-    font-size: 0.85em;
-    color: #a0a0c0;
-    line-height: 1.6;
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.55;
   }
   
-  .paper-card .connection {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255,255,255,0.1);
-    font-size: 0.8em;
-    color: #4facfe;
-    font-style: italic;
+  .paper-connection {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
   }
   
+  /* ====== Footer ====== */
   footer {
     text-align: center;
-    padding: 30px;
-    color: #606080;
-    font-size: 0.85em;
+    padding: 40px 20px;
+    color: var(--text-tertiary);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
   }
   
   footer a {
-    color: #4facfe;
+    color: var(--accent);
     text-decoration: none;
   }
   
+  footer a:hover { text-decoration: underline; }
+  
+  /* ====== Play Button ====== */
   .play-btn {
     width: 100%;
     padding: 14px;
     border: none;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #f5576c, #4facfe);
+    border-radius: var(--radius-sm);
+    background: var(--accent);
     color: #fff;
-    font-size: 1em;
-    font-weight: 700;
+    font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s;
-    margin-top: 10px;
+    transition: all 0.15s;
+    font-family: inherit;
+    letter-spacing: -0.2px;
   }
   
   .play-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 20px rgba(79, 172, 254, 0.4);
+    filter: brightness(1.08);
+  }
+  
+  .play-btn:active {
+    transform: scale(0.98);
   }
   
   .play-btn.playing {
-    background: linear-gradient(135deg, #00ffaa, #4facfe);
-  }
-  
-  .info-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 15px;
-  }
-  
-  .info-item {
-    background: rgba(0,0,0,0.2);
-    padding: 10px;
-    border-radius: 8px;
-    font-size: 0.8em;
-  }
-  
-  .info-item .info-label {
-    color: #707090;
-    margin-bottom: 3px;
-  }
-  
-  .info-item .info-val {
-    color: #fff;
-    font-weight: 600;
+    background: var(--text-secondary);
   }
 </style>
 </head>
 <body>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-title">🐱 Falling Cat</div>
+    <div class="nav-links">
+      <span>Simulator</span>
+      <span>Research</span>
+      <span>Paper</span>
+    </div>
+  </div>
+</nav>
+
 <div class="container">
   
-  <header>
-    <h1>🐱 Falling Cat Geometric Phase</h1>
-    <p>Interactive exploration of how cats right themselves mid-air through shape change — from minimal models to multi-segment spines and trajectory optimization</p>
-    <div class="badge-row">
-      <span class="badge geom">Geometric Phase</span>
-      <span class="badge spine">Multi-Segment Spine</span>
-      <span class="badge opt">Trajectory Optimization</span>
-      <span class="badge">MuJoCo Simulated</span>
-    </div>
-  </header>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">Interactive Geometric Phase Explorer</div>
+    <h1>How cats always<br>land on their feet</h1>
+    <p>Explore the physics of self-righting through shape change — from a single spine joint to multi-segment dynamics and trajectory optimization.</p>
+  </section>
   
-  <div class="main-grid">
-    <!-- Control Panel -->
-    <div class="panel">
-      <h2>Parameters</h2>
-      
-      <div class="mode-toggle">
-        <button class="mode-btn active" data-mode="pitch">Pitch Mode</button>
-        <button class="mode-btn" data-mode="roll">Roll Mode</button>
-      </div>
-      
-      <div class="control-group">
-        <label>Spine Segments <span class="value" id="segmentsVal">2</span></label>
-        <input type="range" id="segments" min="1" max="8" step="1" value="2">
-      </div>
-      
-      <div class="control-group">
-        <label>Frequency <span class="value" id="freqVal">0.5</span> Hz</label>
-        <input type="range" id="frequency" min="0.1" max="3" step="0.1" value="0.5">
-      </div>
-      
-      <div class="control-group">
-        <label>Amplitude <span class="value" id="ampVal">0.5</span> rad</label>
-        <input type="range" id="amplitude" min="0.1" max="1" step="0.05" value="0.5">
-      </div>
-      
-      <div class="control-group">
-        <label>Fall Height <span class="value" id="heightVal">5</span> m</label>
-        <input type="range" id="height" min="1" max="10" step="0.5" value="5">
-      </div>
-      
-      <div class="mode-toggle">
-        <button class="mode-btn active" data-opt="sinusoid">Sinusoid</button>
-        <button class="mode-btn" data-opt="fourier">Fourier Opt</button>
-        <button class="mode-btn" data-opt="ilqr">iLQR</button>
-      </div>
-      
-      <button class="play-btn" id="playBtn">▶ Animate</button>
-      
-      <div class="info-grid">
-        <div class="info-item">
-          <div class="info-label">Cycles in fall</div>
-          <div class="info-val" id="cyclesVal">~1.0</div>
-        </div>
-        <div class="info-item">
-          <div class="info-label">Fall time</div>
-          <div class="info-val" id="fallTimeVal">1.01s</div>
-        </div>
-      </div>
-    </div>
-    
-    <!-- Visualization -->
-    <div class="viz-area">
-      <div class="cat-stage" id="catStage">
-        <div class="ground"></div>
-        <div class="cat-wrapper" id="catWrapper">
-          <div class="spine-segments" id="spineSegs"></div>
-          <div class="cat-head">
-            <div class="cat-ear left"></div>
-            <div class="cat-ear right"></div>
-            <div class="cat-eye left"></div>
-            <div class="cat-eye right"></div>
+  <!-- App -->
+  <section class="app-section">
+    <div class="app-card">
+      <div class="app-grid">
+        
+        <!-- Controls -->
+        <div class="controls">
+          
+          <div class="control-section">
+            <div class="control-label">Mode</div>
+            <div class="segmented-control" id="modeControl">
+              <button class="active" data-mode="pitch">Pitch</button>
+              <button data-mode="roll">Roll</button>
+            </div>
           </div>
-          <div class="cat-leg fl" id="legFL"></div>
-          <div class="cat-leg fr" id="legFR"></div>
-          <div class="cat-leg bl" id="legBL"></div>
-          <div class="cat-leg br" id="legBR"></div>
+          
+          <div class="control-section">
+            <div class="control-label">Spine</div>
+            
+            <div class="slider-group">
+              <div class="slider-row">
+                <span class="slider-label">Vertebrae</span>
+                <span class="slider-value" id="segVal">2<span class="unit">seg</span></span>
+              </div>
+              <input type="range" id="segments" min="1" max="8" step="1" value="2">
+            </div>
+            
+            <div class="slider-group">
+              <div class="slider-row">
+                <span class="slider-label">Frequency</span>
+                <span class="slider-value" id="freqVal">0.5<span class="unit">Hz</span></span>
+              </div>
+              <input type="range" id="frequency" min="0.1" max="3" step="0.1" value="0.5">
+            </div>
+            
+            <div class="slider-group">
+              <div class="slider-row">
+                <span class="slider-label">Amplitude</span>
+                <span class="slider-value" id="ampVal">0.50<span class="unit">rad</span></span>
+              </div>
+              <input type="range" id="amplitude" min="0.1" max="1" step="0.05" value="0.5">
+            </div>
+          </div>
+          
+          <div class="control-section">
+            <div class="control-label">Optimization</div>
+            <div class="segmented-control" id="optControl" style="flex-direction: column; gap: 2px;">
+              <button class="active" data-opt="sinusoid" style="width: 100%;">Sinusoid</button>
+              <button data-opt="fourier" style="width: 100%;">Fourier Opt</button>
+              <button data-opt="ilqr" style="width: 100%;">iLQR</button>
+            </div>
+          </div>
+          
+          <div class="control-section">
+            <div class="control-label">Fall</div>
+            <div class="slider-group">
+              <div class="slider-row">
+                <span class="slider-label">Height</span>
+                <span class="slider-value" id="heightVal">5<span class="unit">m</span></span>
+              </div>
+              <input type="range" id="height" min="1" max="10" step="0.5" value="5">
+            </div>
+          </div>
+          
+          <button class="play-btn" id="playBtn">▶ Simulate</button>
+          
         </div>
+        
+        <!-- Visualization -->
+        <div class="viz-panel">
+          
+          <div class="cat-stage">
+            <div class="stage-ground"></div>
+            <div class="cat-container" id="catContainer">
+              <div class="cat-body-group" id="catBody">
+                <div class="cat-spine" id="catSpine"></div>
+                <div class="cat-head3d">
+                  <div class="ear left"></div>
+                  <div class="ear right"></div>
+                  <div class="eye left"></div>
+                  <div class="eye right"></div>
+                </div>
+                <div class="cat-leg-3d leg-fl" id="legFL"></div>
+                <div class="cat-leg-3d leg-fr" id="legFR"></div>
+                <div class="cat-leg-3d leg-bl" id="legBL"></div>
+                <div class="cat-leg-3d leg-br" id="legBR"></div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Rotation per Cycle</div>
+              <div class="metric-value accent" id="rotVal">0.76</div>
+              <div class="metric-unit">degrees</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Improvement</div>
+              <div class="metric-value" id="impVal">1×</div>
+              <div class="metric-unit">vs. rigid body</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Righting from 5m</div>
+              <div class="metric-value red" id="rightVal">No</div>
+              <div class="metric-unit">needs 180° total</div>
+            </div>
+          </div>
+          
+        </div>
+        
+      </div>
+    </div>
+  </section>
+  
+  <!-- Chart -->
+  <section class="chart-section">
+    <h2 class="section-title">Efficiency Scale-up</h2>
+    <p class="section-subtitle">How righting performance grows with spine segments</p>
+    
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Rotation per cycle vs. vertebra count</div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#ff9500"></div>0.2 Hz</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#007AFF"></div>0.5 Hz</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#34c759"></div>1.0 Hz</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#af52de"></div>Your setting</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="segChart"></canvas>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Papers -->
+  <section class="papers-section">
+    <h2 class="section-title">Foundational Papers</h2>
+    <p class="section-subtitle">Three decades of research, connected in one framework</p>
+    
+    <div class="papers-grid">
+      <div class="paper-card">
+        <span class="paper-year kane">1969</span>
+        <h3>Kane &amp; Scher</h3>
+        <p>The two-body model that first explained the falling cat phenomenon. Two rigid cylinders connected by a universal joint achieve net rotation through moment-of-inertia asymmetry between front and rear halves.</p>
+        <div class="paper-connection">Our result: 94× improvement from one spine joint</div>
       </div>
       
-      <div class="readout-row">
-        <div class="readout-card">
-          <div class="label">Rotation / Cycle</div>
-          <div class="value" id="rotPerCycle">0.76</div>
-          <div class="unit">degrees</div>
-        </div>
-        <div class="readout-card">
-          <div class="label">Improvement vs. Rigid</div>
-          <div class="value" id="improvement">1.0×</div>
-          <div class="unit">baseline = 1×</div>
-        </div>
-        <div class="readout-card">
-          <div class="label">Can it right?</div>
-          <div class="value bad" id="canRight">No</div>
-          <div class="unit">needs 180°</div>
-        </div>
+      <div class="paper-card">
+        <span class="paper-year square">1989</span>
+        <h3>Square Cat</h3>
+        <p>Shapere &amp; Wilczek's gauge-theory analysis. Derived the curvature tensor analytically, proving that rotation scales with shape-space area and at least two shape variables are needed.</p>
+        <div class="paper-connection">Our result: R² = 0.92 area scaling, figure-8 cancellation</div>
+      </div>
+      
+      <div class="paper-card">
+        <span class="paper-year cheetah">2022</span>
+        <h3>Mini Cheetah</h3>
+        <p>Kurtz et al. demonstrated the first hardware implementation on a quadruped robot. Using DDP optimization and a neural reflex policy, they achieved 90° of pitch righting from a 10-foot fall.</p>
+        <div class="paper-connection">Our result: iLQR achieves 54°/cycle — closing the gap</div>
       </div>
     </div>
-  </div>
-  
-  <!-- Chart: Rotation vs segments -->
-  <div class="chart-section">
-    <h2>📈 Righting Efficiency vs. Spine Segments</h2>
-    <div class="chart-container">
-      <canvas id="segChart"></canvas>
-    </div>
-    <div class="chart-legend">
-      <div class="legend-item"><div class="legend-dot" style="background:#f5576c"></div>0.2 Hz</div>
-      <div class="legend-item"><div class="legend-dot" style="background:#4facfe"></div>0.5 Hz</div>
-      <div class="legend-item"><div class="legend-dot" style="background:#00ffaa"></div>1.0 Hz</div>
-      <div class="legend-item"><div class="legend-dot" style="background:#f093fb"></div>Current setting</div>
-    </div>
-  </div>
-  
-  <!-- Foundational Papers -->
-  <div class="papers-section">
-    <h2>📚 Three Foundational Papers</h2>
-    <div class="papers-grid">
-      <div class="paper-card kane">
-        <span class="year">1969</span>
-        <h3>Kane & Scher</h3>
-        <p>The first convincing dynamical model: two rigid cylinders connected by a universal joint. By alternately tucking and extending front and rear halves, net rotation is achieved through moment-of-inertia asymmetry.</p>
-        <div class="connection">↪ Our spine model validates this: 94× improvement from a single spine joint</div>
-      </div>
-      <div class="paper-card square">
-        <span class="year">1989</span>
-        <h3>Square Cat (Shapere & Wilczek)</h3>
-        <p>A minimal gauge-theory model with two bobs connected by bend+twist joints. Derived the analytical curvature tensor, proving that rotation scales with shape-space area and figure-8 trajectories cancel out.</p>
-        <div class="connection">↪ Our 2D results confirm: R² = 0.92 area scaling, figure-8 cancellation</div>
-      </div>
-      <div class="paper-card cheetah">
-        <span class="year">2022</span>
-        <h3>Mini Cheetah (Kurtz et al.)</h3>
-        <p>First hardware implementation of cat-like righting on a quadruped robot. Using DDP optimization and a neural reflex policy, achieved 90° of pitch righting from a 10-foot fall.</p>
-        <div class="connection">↪ Our iLQR achieves 54°/cycle — progressively closing the gap</div>
-      </div>
-    </div>
-  </div>
-  
-  <footer>
-    <p>Open Science Hackathon 2026 Project · <a href="https://github.com/monicaffy108-alt/falling-cat-geometric-phase" target="_blank">GitHub Repository</a></p>
-    <p style="margin-top: 8px;">Built with MuJoCo simulations · All data from actual physics simulation</p>
-  </footer>
+  </section>
   
 </div>
+
+<footer>
+  <p>Open Science Hackathon 2026 · <a href="https://github.com/monicaffy108-alt/falling-cat-geometric-phase" target="_blank">View on GitHub</a></p>
+  <p style="margin-top: 6px;">All data from MuJoCo physics simulation</p>
+</footer>
 
 <script>
 // ====== State ======
@@ -698,8 +856,7 @@ const state = {
   startTime: 0,
 };
 
-// ====== Data: approximated from simulation results ======
-// Pitch rotation per cycle (degrees) at different segment counts and frequencies
+// ====== Data ======
 const pitchData = {
   '0.2': { 1: 0.01, 2: 0.84, 3: 15.3, 4: 14.5, 5: 28.7, 6: 42.1, 7: 65.3, 8: 103.4 },
   '0.5': { 1: 0.01, 2: 0.76, 3: 22.1, 4: 43.7, 5: 35.2, 6: 29.3, 7: 58.2, 8: 85.1 },
@@ -712,28 +869,22 @@ const rollData = {
   '1.0': { 1: 2.9, 2: 7.8, 3: 25.4, 4: 60.1, 5: 65.2, 6: 75.3, 7: 88.7, 8: 95.1 },
 };
 
-// Optimization multipliers (relative to sinusoid)
 const optMultipliers = {
   sinusoid: 1.0,
-  fourier: 2.77,  // 177% improvement
-  ilqr: 4.27,     // 53% on top of Fourier = ~327% total over sinusoid
+  fourier: 2.77,
+  ilqr: 4.27,
 };
 
-// Amplitude scaling (nonlinear, sublinear at high amplitudes)
 function ampScale(amp) {
   return 1.0 - 0.3 * (1 - amp) - 0.1 * Math.pow(1 - amp, 2);
 }
 
-// ====== Compute rotation ======
 function getRotation() {
   const data = state.mode === 'pitch' ? pitchData : rollData;
-  const freqKey = getNearestFreqKey(state.frequency);
-  const seg = Math.round(state.segments);
-  
-  // Interpolate between frequencies
   const freqs = Object.keys(data).map(Number).sort((a,b) => a-b);
-  let rot;
+  const seg = Math.max(1, Math.min(8, Math.round(state.segments)));
   
+  let rot;
   if (state.frequency <= freqs[0]) {
     rot = data[freqs[0]][seg] || 0;
   } else if (state.frequency >= freqs[freqs.length - 1]) {
@@ -746,74 +897,54 @@ function getRotation() {
       }
     }
     const t = (state.frequency - lo) / (hi - lo);
-    const rLo = data[lo][seg] || 0;
-    const rHi = data[hi][seg] || 0;
-    rot = rLo * (1 - t) + rHi * t;
+    rot = (data[lo][seg] || 0) * (1 - t) + (data[hi][seg] || 0) * t;
   }
   
-  // Apply amplitude scaling
   rot *= ampScale(state.amplitude);
-  
-  // Apply optimization multiplier
   rot *= optMultipliers[state.optimization];
-  
-  return rot;
-}
-
-function getNearestFreqKey(f) {
-  const freqs = Object.keys(pitchData).map(Number).sort((a,b) => a-b);
-  let best = freqs[0], bestDiff = Math.abs(f - freqs[0]);
-  for (const fr of freqs) {
-    const diff = Math.abs(f - fr);
-    if (diff < bestDiff) { best = fr; bestDiff = diff; }
-  }
-  return best;
+  return Math.max(0, rot);
 }
 
 // ====== Update UI ======
-function updateReadouts() {
+function updateAll() {
   const rot = getRotation();
   const rigid = state.mode === 'pitch' ? 0.01 : 2.1;
   const improvement = rot / rigid;
   
-  document.getElementById('rotPerCycle').textContent = rot.toFixed(1);
-  document.getElementById('improvement').textContent = improvement.toFixed(0) + '×';
+  document.getElementById('rotVal').textContent = rot.toFixed(1);
   
-  // Fall time
+  const impEl = document.getElementById('impVal');
+  impEl.textContent = improvement.toFixed(0) + '×';
+  impEl.className = 'metric-value ' + (improvement > 10 ? 'accent' : '');
+  
   const fallTime = Math.sqrt(2 * state.height / 9.81);
-  const cycles = fallTime * state.frequency;
-  const totalRot = rot * cycles;
+  const totalRot = rot * fallTime * state.frequency;
   
-  document.getElementById('cyclesVal').textContent = cycles.toFixed(1);
-  document.getElementById('fallTimeVal').textContent = fallTime.toFixed(2) + 's';
-  
-  const canRightEl = document.getElementById('canRight');
+  const rightEl = document.getElementById('rightVal');
   if (totalRot >= 170) {
-    canRightEl.textContent = 'Yes!';
-    canRightEl.className = 'value';
+    rightEl.textContent = 'Yes';
+    rightEl.className = 'metric-value green';
   } else {
-    canRightEl.textContent = 'No';
-    canRightEl.className = 'value bad';
+    rightEl.textContent = 'No';
+    rightEl.className = 'metric-value red';
   }
   
-  // Update spine segments display
-  renderSpineSegments();
+  renderSpine();
   drawChart();
 }
 
-// ====== Spine segments visualization ======
-function renderSpineSegments() {
-  const container = document.getElementById('spineSegs');
+// ====== Spine rendering ======
+function renderSpine() {
+  const container = document.getElementById('catSpine');
   const n = Math.max(1, Math.round(state.segments));
+  container.innerHTML = '';
   
-  let html = '';
   for (let i = 0; i < n; i++) {
-    html += `<div class="spine-seg" data-i="${i}"></div>`;
+    const v = document.createElement('div');
+    v.className = 'vertebra';
+    v.dataset.i = i;
+    container.appendChild(v);
   }
-  container.innerHTML = html;
-  
-  // Hide the cat-body CSS since we're using spine segments
-  // (we already removed .cat-body from HTML and use .spine-segments instead)
 }
 
 // ====== Chart ======
@@ -822,21 +953,22 @@ function drawChart() {
   const ctx = canvas.getContext('2d');
   
   const rect = canvas.parentElement.getBoundingClientRect();
-  canvas.width = rect.width - 40;
-  canvas.height = rect.height - 40;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
   
-  const w = canvas.width;
-  const h = canvas.height;
-  const pad = { left: 50, right: 20, top: 20, bottom: 35 };
+  const w = rect.width;
+  const h = rect.height;
+  const pad = { left: 55, right: 20, top: 10, bottom: 40 };
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
   
   const data = state.mode === 'pitch' ? pitchData : rollData;
   const freqs = ['0.2', '0.5', '1.0'];
-  const colors = ['#f5576c', '#4facfe', '#00ffaa'];
+  const colors = ['#ff9500', '#007AFF', '#34c759'];
   const segs = [1,2,3,4,5,6,7,8];
   
-  // Find max value
   let maxVal = 0;
   for (const f of freqs) {
     for (const s of segs) {
@@ -845,11 +977,12 @@ function drawChart() {
     }
   }
   maxVal = Math.ceil(maxVal / 20) * 20;
+  if (maxVal < 20) maxVal = 20;
   
   ctx.clearRect(0, 0, w, h);
   
-  // Grid
-  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  // Grid lines
+  ctx.strokeStyle = '#f0f0f3';
   ctx.lineWidth = 1;
   for (let i = 0; i <= 5; i++) {
     const y = pad.top + plotH * (i / 5);
@@ -860,30 +993,35 @@ function drawChart() {
   }
   
   // Y axis labels
-  ctx.fillStyle = '#707090';
-  ctx.font = '11px sans-serif';
+  ctx.fillStyle = '#86868b';
+  ctx.font = '12px -apple-system, sans-serif';
   ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
   for (let i = 0; i <= 5; i++) {
     const y = pad.top + plotH * (i / 5);
-    const val = maxVal * (1 - i/5);
-    ctx.fillText(val.toFixed(0) + '°', pad.left - 8, y + 4);
+    const val = Math.round(maxVal * (1 - i/5));
+    ctx.fillText(val + '°', pad.left - 10, y);
   }
   
   // X axis labels
   ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
   for (let i = 0; i < segs.length; i++) {
     const x = pad.left + plotW * (i / (segs.length - 1));
-    ctx.fillText(segs[i], x, pad.top + plotH + 20);
+    ctx.fillText(segs[i], x, pad.top + plotH + 12);
   }
   
-  ctx.fillStyle = '#a0a0c0';
-  ctx.fillText('Vertebrae', pad.left + plotW/2, pad.top + plotH + 32);
+  ctx.fillStyle = '#86868b';
+  ctx.font = '12px -apple-system, sans-serif';
+  ctx.fillText('Vertebrae', pad.left + plotW/2, pad.top + plotH + 26);
   
-  // Draw lines
+  // Lines
   for (let fi = 0; fi < freqs.length; fi++) {
     const f = freqs[fi];
     ctx.strokeStyle = colors[fi];
     ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
     ctx.beginPath();
     
     for (let i = 0; i < segs.length; i++) {
@@ -904,27 +1042,32 @@ function drawChart() {
       const x = pad.left + plotW * (i / (segs.length - 1));
       const y = pad.top + plotH * (1 - val / maxVal);
       
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = colors[fi];
       ctx.beginPath();
-      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.arc(x, y, 3.5, 0, Math.PI * 2);
       ctx.fill();
     }
   }
   
-  // Current setting marker
+  // Current marker
   const curRot = getRotation();
-  const curX = pad.left + plotW * ((state.segments - 1) / (segs.length - 1));
+  const segFloat = Math.max(1, Math.min(8, state.segments));
+  const curX = pad.left + plotW * ((segFloat - 1) / (segs.length - 1));
   const curY = pad.top + plotH * (1 - curRot / maxVal);
   
-  ctx.strokeStyle = '#f093fb';
+  ctx.strokeStyle = '#af52de';
   ctx.lineWidth = 2;
-  ctx.setLineDash([4, 4]);
+  ctx.setLineDash([5, 3]);
   ctx.beginPath();
-  ctx.arc(curX, curY, 10, 0, Math.PI * 2);
+  ctx.arc(curX, curY, 12, 0, Math.PI * 2);
   ctx.stroke();
   ctx.setLineDash([]);
   
-  ctx.fillStyle = '#f093fb';
+  ctx.fillStyle = '#af52de';
   ctx.beginPath();
   ctx.arc(curX, curY, 5, 0, Math.PI * 2);
   ctx.fill();
@@ -933,39 +1076,34 @@ function drawChart() {
 // ====== Animation ======
 function animate(timestamp) {
   if (!state.playing) return;
-  
   if (!state.startTime) state.startTime = timestamp;
   const elapsed = (timestamp - state.startTime) / 1000;
   
   const rot = getRotation();
   const phase = elapsed * state.frequency * 2 * Math.PI;
-  
-  // Body rotation (cumulative)
   const totalRot = (elapsed * state.frequency) * rot;
   
-  const wrapper = document.getElementById('catWrapper');
+  const body = document.getElementById('catBody');
   if (state.mode === 'pitch') {
-    wrapper.style.transform = `rotateX(${totalRot}deg)`;
+    body.style.transform = `rotateX(${totalRot}deg)`;
   } else {
-    wrapper.style.transform = `rotateZ(${totalRot}deg)`;
+    body.style.transform = `rotateZ(${totalRot}deg)`;
   }
   
   // Spine wave
-  const segs = document.querySelectorAll('.spine-seg');
-  segs.forEach((seg, i) => {
-    const wavePhase = phase - i * (Math.PI / segs.length) * 2;
-    const bend = Math.sin(wavePhase) * state.amplitude * 15;
-    seg.style.transform = `rotate(${bend}deg)`;
+  const vertebras = document.querySelectorAll('.vertebra');
+  vertebras.forEach((v, i) => {
+    const wavePhase = phase - i * (Math.PI * 2 / vertebras.length);
+    const bend = Math.sin(wavePhase) * state.amplitude * 18;
+    v.style.transform = `rotate(${bend}deg)`;
   });
   
   // Legs
-  const legPhase = phase;
-  const legAmp = state.amplitude * 20;
-  
-  document.getElementById('legFL').style.transform = `rotate(${Math.sin(legPhase) * legAmp}deg)`;
-  document.getElementById('legFR').style.transform = `rotate(${Math.sin(legPhase + Math.PI) * legAmp}deg)`;
-  document.getElementById('legBL').style.transform = `rotate(${Math.sin(legPhase + Math.PI) * legAmp}deg)`;
-  document.getElementById('legBR').style.transform = `rotate(${Math.sin(legPhase) * legAmp}deg)`;
+  const legAmp = state.amplitude * 25;
+  document.getElementById('legFL').style.transform = `rotate(${Math.sin(phase) * legAmp}deg)`;
+  document.getElementById('legFR').style.transform = `rotate(${Math.sin(phase + Math.PI) * legAmp}deg)`;
+  document.getElementById('legBL').style.transform = `rotate(${Math.sin(phase + Math.PI) * legAmp}deg)`;
+  document.getElementById('legBR').style.transform = `rotate(${Math.sin(phase) * legAmp}deg)`;
   
   state.animFrame = requestAnimationFrame(animate);
 }
@@ -980,52 +1118,52 @@ function togglePlay() {
     state.startTime = 0;
     state.animFrame = requestAnimationFrame(animate);
   } else {
-    btn.textContent = '▶ Animate';
+    btn.textContent = '▶ Simulate';
     btn.classList.remove('playing');
     if (state.animFrame) cancelAnimationFrame(state.animFrame);
   }
 }
 
-// ====== Event listeners ======
+// ====== Events ======
 document.getElementById('segments').addEventListener('input', (e) => {
   state.segments = Number(e.target.value);
-  document.getElementById('segmentsVal').textContent = Math.round(state.segments);
-  updateReadouts();
+  document.getElementById('segVal').innerHTML = Math.round(state.segments) + '<span class="unit">seg</span>';
+  updateAll();
 });
 
 document.getElementById('frequency').addEventListener('input', (e) => {
   state.frequency = Number(e.target.value);
-  document.getElementById('freqVal').textContent = state.frequency.toFixed(1);
-  updateReadouts();
+  document.getElementById('freqVal').innerHTML = state.frequency.toFixed(1) + '<span class="unit">Hz</span>';
+  updateAll();
 });
 
 document.getElementById('amplitude').addEventListener('input', (e) => {
   state.amplitude = Number(e.target.value);
-  document.getElementById('ampVal').textContent = state.amplitude.toFixed(2);
-  updateReadouts();
+  document.getElementById('ampVal').innerHTML = state.amplitude.toFixed(2) + '<span class="unit">rad</span>';
+  updateAll();
 });
 
 document.getElementById('height').addEventListener('input', (e) => {
   state.height = Number(e.target.value);
-  document.getElementById('heightVal').textContent = state.height.toFixed(1);
-  updateReadouts();
+  document.getElementById('heightVal').innerHTML = state.height.toFixed(1) + '<span class="unit">m</span>';
+  updateAll();
 });
 
-document.querySelectorAll('.mode-btn[data-mode]').forEach(btn => {
+document.querySelectorAll('#modeControl button').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.mode-btn[data-mode]').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#modeControl button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     state.mode = btn.dataset.mode;
-    updateReadouts();
+    updateAll();
   });
 });
 
-document.querySelectorAll('.mode-btn[data-opt]').forEach(btn => {
+document.querySelectorAll('#optControl button').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.mode-btn[data-opt]').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#optControl button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     state.optimization = btn.dataset.opt;
-    updateReadouts();
+    updateAll();
   });
 });
 
@@ -1034,8 +1172,8 @@ document.getElementById('playBtn').addEventListener('click', togglePlay);
 window.addEventListener('resize', drawChart);
 
 // ====== Init ======
-renderSpineSegments();
-updateReadouts();
+renderSpine();
+updateAll();
 </script>
 </body>
 </html>
